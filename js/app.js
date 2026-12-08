@@ -659,6 +659,26 @@ function showMonthlyDonors() {
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// ===========================
+// "On fire" progress bars: unfinished funds at 90%+ get flames, glow and embers
+// ===========================
+
+const FIRE_THRESHOLD_PCT = 90;
+
+function isOnFire(pct, completed) {
+    return !completed && pct >= FIRE_THRESHOLD_PCT && pct < 100;
+}
+
+function fireLayersHtml(pct) {
+    const embers = [10, 26, 41, 57, 72, 88].map((spot, i) =>
+        `<span class="ember" style="left:${(spot * pct / 100).toFixed(1)}%;animation-delay:${(i * 0.4).toFixed(1)}s"></span>`
+    ).join('');
+    return `
+        <div class="fire-strip" style="width:${pct}%" aria-hidden="true"></div>
+        <div class="fire-lead" style="left:${pct}%" aria-hidden="true"></div>
+        <div class="fire-embers" aria-hidden="true">${embers}</div>`;
+}
+
 function renderFundProgress(fundData) {
     const container = document.getElementById('fund-progress');
     if (!container) return;
@@ -709,19 +729,21 @@ function renderFundProgress(fundData) {
                 const pct = Math.min((fund.total / fund.goal) * 100, 100);
                 const fillClass = fund.completed ? 'progress-bar-fill-completed' : 'progress-bar-fill';
                 const label = fund.completed ? 'Completed' : `${Math.round(pct)}%`;
+                const hot = isOnFire(pct, fund.completed);
                 const clickableClass = (fund.completed || fund.fundKey) ? ' fund-bar-clickable' : '';
                 const dataAttr = fund.scholarshipKey ? `data-scholarship="${fund.scholarshipKey}"` : (fund.fundKey ? `data-fund="${fund.fundKey}"` : '');
                 const hintText = (fund.completed || fund.fundKey) ? 'Click to view more' : '';
                 return `
-                    <div class="fund-bar-item${clickableClass}" ${dataAttr}>
+                    <div class="fund-bar-item${clickableClass}${hot ? ' is-hot-item' : ''}" ${dataAttr}>
                         <div class="fund-bar-header">
                             <span class="fund-bar-name">${fund.name}</span>
                             ${fund.completed ? '<span class="fund-completed-badge">Completed</span>' : ''}
                         </div>
-                        <div class="progress-bar-track">
-                            <div class="${fillClass}" style="width: ${pct}%">
+                        <div class="progress-bar-track${hot ? ' is-hot' : ''}">
+                            <div class="${fillClass}${hot ? ' is-hot' : ''}" style="width: ${pct}%">
                                 <span class="progress-bar-label">${label}</span>
                             </div>
+                            ${hot ? fireLayersHtml(pct) : ''}
                         </div>
                         <div class="fund-bar-amounts">
                             <span>${formatCurrency(fund.total)} raised</span>
@@ -764,13 +786,15 @@ function renderBmsPushBanner(bms) {
     const pct = Math.min((bms.total / bms.goal) * 100, 100);
     const remaining = bms.goal - bms.total;
     const units = ['days', 'hrs', 'min', 'sec'];
+    const hot = isOnFire(pct, false);
 
     return `
-        <div class="bms-push-banner">
+        <div class="bms-push-banner${hot ? ' is-hot' : ''}">
             <p class="bms-push-eyebrow">Year-End Push</p>
             <h3 class="bms-push-title">Let's finish the Balanced Man Scholarship by December 31!</h3>
-            <div class="bms-push-track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Balanced Man Scholarship progress">
-                <div class="bms-push-fill" style="width: ${pct}%"></div>
+            <div class="bms-push-track${hot ? ' is-hot' : ''}" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Balanced Man Scholarship progress">
+                <div class="bms-push-fill${hot ? ' is-hot' : ''}" style="width: ${pct}%"></div>
+                ${hot ? fireLayersHtml(pct) : ''}
             </div>
             <div class="bms-push-meta">
                 <span>${Math.floor(pct)}% funded</span>
