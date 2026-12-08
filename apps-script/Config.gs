@@ -52,7 +52,7 @@ const EMAIL_CONFIG = {
   TRACKER_LAST_COL: 4,    // D
   TRACKER_STREAK_COL: 5,  // E
   TRACKER_START_ROW: 4,
-  TRACKER_END_ROW: 200,
+  TRACKER_END_ROW: 500,
 
   // Sender info
   SENDER_NAME: 'MI Theta Money Club',

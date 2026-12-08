@@ -290,7 +290,7 @@ function getLogSheet() {
   let sheet = ss.getSheetByName(EMAIL_CONFIG.LOG_TAB);
   if (!sheet) {
     sheet = ss.insertSheet(EMAIL_CONFIG.LOG_TAB);
-    sheet.appendRow(['Roll Number', 'Email Type', 'Date Sent', 'Previous Streak', 'Email Address']);
+    sheet.appendRow(['Roll Number', 'Email Type', 'Date Sent', 'Previous Streak', 'Email Address', 'YTD Amount At Send']);
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -310,7 +310,9 @@ function getEmailLog() {
       roll: String(data[i][0] || '').trim(),
       type: String(data[i][1] || '').trim(),
       date: data[i][2],
-      prevStreak: parseInt(data[i][3] || '0', 10) || 0
+      prevStreak: parseInt(data[i][3] || '0', 10) || 0,
+      // YTD giving when the email went out; null for rows logged before this column existed
+      amountAtSend: (data[i][5] === '' || data[i][5] === undefined) ? null : parseAmount(data[i][5])
     });
   }
 
@@ -320,9 +322,10 @@ function getEmailLog() {
 /**
  * Log that an email was sent.
  */
-function logEmailSent(roll, type, prevStreak, email) {
+function logEmailSent(roll, type, prevStreak, email, amountAtSend) {
   const sheet = getLogSheet();
-  sheet.appendRow([roll, type, new Date(), prevStreak || 0, email || '']);
+  sheet.appendRow([roll, type, new Date(), prevStreak || 0, email || '',
+    (amountAtSend === undefined || amountAtSend === null) ? '' : amountAtSend]);
 }
 
 // ===========================
