@@ -13,19 +13,33 @@ function getRecipientList(type) {
   var recipients = [];
 
   if (type === 'donor-thanks') {
-    // All current-year donors not yet thanked this year
+    // Current-year donors who haven't been thanked for their latest giving.
+    // Each thank-you logs the donor's year-to-date amount at send time (Email Log col F).
+    // If their YTD amount has grown since the last thank-you, they gave again -> thank again.
     var now = new Date();
     var yearStart = new Date(now.getFullYear(), 0, 1);
-    var thankedRolls = new Set(
-      log.filter(function(e) {
-        return e.type === 'donor-thanks' && new Date(e.date) >= yearStart;
-      }).map(function(e) { return e.roll; })
-    );
+    var lastThanks = new Map(); // roll -> most recent donor-thanks entry this year
+    log.forEach(function(e) {
+      if (e.type !== 'donor-thanks' || new Date(e.date) < yearStart) return;
+      var prev = lastThanks.get(e.roll);
+      if (!prev || new Date(e.date) >= new Date(prev.date)) lastThanks.set(e.roll, e);
+    });
     recipients = profiles.filter(function(p) {
-      return p.currentYearAmt > 0 && !thankedRolls.has(p.roll);
+      if (p.currentYearAmt <= 0) return false;
+      var last = lastThanks.get(p.roll);
+      if (!last) return true;                       // never thanked this year
+      if (last.amountAtSend === null) return true;  // legacy row, amount unknown -> review in list
+      return p.currentYearAmt > last.amountAtSend + 0.5; // gave again since last thank-you
     }).map(function(p) {
       var extra = formatDollars(p.currentYearAmt) + ' this year';
       if (p.isMonthlyDonor) extra += ' | ' + p.streak + 'mo streak (' + p.fund + ')';
+      var last = lastThanks.get(p.roll);
+      if (last) {
+        var when = new Date(last.date).toLocaleDateString();
+        extra += last.amountAtSend === null
+          ? ' | ⚠ thanked ' + when + ' — amount then unknown, confirm new gift'
+          : ' | REPEAT: thanked ' + when + ' at ' + formatDollars(last.amountAtSend) + ' (+' + formatDollars(p.currentYearAmt - last.amountAtSend) + ')';
+      }
       return { roll: p.roll, fullName: p.fullName, email: p.email, segment: p.segment, extra: extra };
     });
 
@@ -162,7 +176,7 @@ function sendCampaign(type, rollsToSend) {
     }
 
     if (sendEmail(donor.email, emailData.subject, emailData.html)) {
-      logEmailSent(donor.roll, emailType, donor.streak || 0, donor.email);
+      logEmailSent(donor.roll, emailType, donor.streak || 0, donor.email, donor.currentYearAmt);
       sent++;
     } else {
       failed++;
@@ -172,71 +186,6 @@ function sendCampaign(type, rollsToSend) {
   var msg = 'Sent ' + sent + ' emails.';
   if (failed > 0) msg += ' ' + failed + ' failed.';
   if (skipped > 0) msg += ' ' + skipped + ' skipped (daily limit). Run again tomorrow.';
-  return msg;
-}
-
-/**
- * Force-resend a donor thank-you with manually-specified streak info.
- * Use when the streak wasn't auto-detected due to a name mismatch in the tracker tab.
- *
- * Each entry: { roll, streak, fund }
- *   roll:   exactly as it appears in Master tab column D  (e.g. '214-0351')
- *   streak: consecutive months from the tracker tab       (e.g. 24)
- *   fund:   'BMS', 'Leadership', or 'Both'
- *
- * Example call from the script editor:
- *   resendDonorThanks([
- *     { roll: '214-0351', streak: 24, fund: 'BMS' },
- *     { roll: '214-0385', streak: 18, fund: 'Leadership' },
- *     { roll: '214-0362', streak: 12, fund: 'Leadership' },
- *     { roll: '214-0470', streak:  8, fund: 'Leadership' },
- *   ]);
- *
- * @param {Object[]} donors - array of { roll, streak, fund }
- * @returns {string} status message
- */
-function resendDonorThanks(donors) {
-  var profiles = buildDonorProfiles();
-  var profileMap = new Map(profiles.map(function(p) { return [p.roll, p]; }));
-  var remaining = getRemainingQuota();
-
-  if (remaining <= 0) {
-    return 'Daily email limit reached. Try again tomorrow.';
-  }
-
-  var sent = 0;
-  var failed = 0;
-
-  for (var i = 0; i < donors.length; i++) {
-    if (sent >= remaining) break;
-
-    var entry = donors[i];
-    var donor = profileMap.get(entry.roll);
-    if (!donor) {
-      Logger.log('resendDonorThanks: no profile found for roll ' + entry.roll);
-      failed++;
-      continue;
-    }
-
-    // Copy donor and apply streak overrides
-    var enriched = {};
-    for (var key in donor) enriched[key] = donor[key];
-    enriched.streak = entry.streak;
-    enriched.fund = entry.fund;
-    enriched.isMonthlyDonor = entry.streak > 1;
-
-    var emailData = donorThankYou(enriched);
-    if (sendEmail(enriched.email, emailData.subject, emailData.html)) {
-      logEmailSent(enriched.roll, 'donor-thanks', enriched.streak, enriched.email);
-      Logger.log('Resent to ' + enriched.fullName + ' (' + entry.roll + ') — streak: ' + enriched.streak + ' (' + enriched.fund + ')');
-      sent++;
-    } else {
-      failed++;
-    }
-  }
-
-  var msg = 'Resent ' + sent + ' donor thank-you email(s).';
-  if (failed > 0) msg += ' ' + failed + ' failed — check Logs for details.';
   return msg;
 }
 
