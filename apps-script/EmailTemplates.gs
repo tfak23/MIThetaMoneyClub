@@ -243,6 +243,76 @@ function fundBreakdownHtml(donor) {
   return html;
 }
 
+// ===========================
+// BMS year-end push (thank-you emails to BMS donors)
+// Numbers come live from the Summary tab (same cells the Money Club site reads),
+// so the push disappears on its own once the BMS hits its goal or Dec 31 passes.
+// ===========================
+
+var BMS_PUSH_DEADLINE = new Date('2027-01-01T05:00:00Z'); // end of Dec 31, 2026 Eastern
+var bmsProgressCache_ = null;
+
+function getBmsProgress_() {
+  if (bmsProgressCache_) return bmsProgressCache_;
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Summary');
+  bmsProgressCache_ = sheet ? {
+    total: parseAmount(sheet.getRange('J5').getValue()),
+    goal: parseAmount(sheet.getRange('K5').getValue()),
+    asOf: sheet.getRange('J2').getDisplayValue()
+  } : { total: 0, goal: 0, asOf: '' };
+  return bmsProgressCache_;
+}
+
+/**
+ * "We're SO close" block for donors who gave to the BMS this year.
+ * Returns '' when the donor didn't give to BMS, the goal is met, or the push is over.
+ */
+function bmsPushHtml(donor) {
+  if (!(donor.currentYearBMS > 0)) return '';
+  var bms = getBmsProgress_();
+  var now = new Date();
+  if (!bms.goal || bms.total >= bms.goal || now >= BMS_PUSH_DEADLINE) return '';
+
+  var pct = Math.min(bms.total / bms.goal * 100, 100);
+  var pctText = Math.floor(pct) + '%';
+  var toGo = formatDollars(Math.ceil(bms.goal - bms.total));
+  var daysLeft = Math.ceil((BMS_PUSH_DEADLINE - now) / 86400000);
+  var dayText = daysLeft + (daysLeft === 1 ? ' day' : ' days');
+
+  var shareSubject = encodeURIComponent('We\'re ' + pctText + ' of the way to the Balanced Man Scholarship goal!');
+  var shareBody = encodeURIComponent('Brother,\n\n'
+    + 'The MI Theta Balanced Man Scholarship Endowment is ' + pctText + ' funded, just ' + toGo
+    + ' away from its ' + formatDollars(bms.goal) + ' goal. Let\'s finish it before December 31!\n\n'
+    + 'Look up your Money Club giving level and chip in here:\n' + EMAIL_CONFIG.SITE_URL
+    + '\n\nVirtue, Diligence, Brotherly Love');
+  var shareUrl = 'mailto:?subject=' + shareSubject + '&body=' + shareBody;
+
+  var p = 'font-size:16px;color:#555;line-height:1.6;';
+  var btn = 'display:inline-block;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;font-size:15px;margin:6px 4px;';
+
+  return '<div style="margin:24px 0;padding:22px 20px;background:#fff8ec;border:2px solid #f47a20;border-radius:12px;">'
+    + '<p style="margin:0;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#e2231a;text-align:center;">Year-End Push</p>'
+    + '<h3 style="margin:6px 0 14px;font-size:22px;line-height:1.3;color:#2d2d2d;text-align:center;">We\'re SO Close on the Balanced Man Scholarship!</h3>'
+    // Progress bar: solid orange fallback, fire gradient where the mail app supports it
+    + '<div style="background:#f3dcc4;border-radius:8px;height:16px;overflow:hidden;">'
+    +   '<div style="width:' + pct.toFixed(1) + '%;height:16px;border-radius:8px;background-color:#f47a20;'
+    +   'background-image:linear-gradient(90deg,#b5121b 0%,#e2231a 45%,#f47a20 80%,#ffc93c 100%);"></div>'
+    + '</div>'
+    + '<p style="margin:8px 0 16px;font-size:15px;color:#2d2d2d;text-align:center;">'
+    +   '<strong>' + pctText + ' funded</strong> &middot; <strong>' + toGo + '</strong> to go &middot; <strong>' + dayText + '</strong> left</p>'
+    + '<p style="' + p + '">Your gift helped get us here, ' + donor.firstName + '! Once the endowment reaches <strong>' + formatDollars(bms.goal)
+    +   '</strong>, it funds a <strong>$5,000 scholarship every year</strong>, and Lawrence Tech matches it for a <strong>$10,000 award</strong> to recruit the best incoming freshmen to MI Theta.</p>'
+    + '<p style="' + p + '">We can close this out by <strong>December 31</strong>, and the fastest way there is brothers like you spreading the word. '
+    +   'Share the Money Club with a brother so he can look up his giving level and jump in!</p>'
+    + '<div style="text-align:center;margin:16px 0 4px;">'
+    +   '<a href="' + shareUrl + '" style="' + btn + 'background:#6A1B4D;">Share Money Club with a Brother!</a>'
+    +   '<a href="' + EMAIL_CONFIG.DONATE_BMS + '" style="' + btn + 'background:#e2231a;">Give to the BMS Fund!</a>'
+    + '</div>'
+    + '<p style="margin:10px 0 0;font-size:13px;color:#777;text-align:center;">Every gift counts. Even <strong>$10/month</strong> or <strong>$120/year</strong> gets us closer to the finish line.</p>'
+    + '<p style="margin:6px 0 0;font-size:12px;color:#999;text-align:center;">Fund total as of ' + bms.asOf + '.</p>'
+    + '</div>';
+}
+
 /**
  * Smart donor thank-you email — handles both regular and monthly donors.
  * Includes per-fund breakdown, streak info for monthly donors, and appropriate CTAs.
@@ -253,6 +323,10 @@ function donorThankYou(donor) {
 
   // Fund breakdown (shows each fund they donated to with amounts)
   body += fundBreakdownHtml(donor);
+
+  // BMS donors: year-end "we're SO close" push with share + give CTAs
+  var bmsPush = bmsPushHtml(donor);
+  body += bmsPush;
 
   // Monthly donor streak info
   if (donor.isMonthlyDonor) {
@@ -271,11 +345,11 @@ function donorThankYou(donor) {
   // Profile card
   body += profileCard(donor);
 
-  // Share CTA
-  body += shareCtaHtml();
+  // Share CTA (the BMS push block has its own share + give buttons)
+  if (!bmsPush) body += shareCtaHtml();
 
   // Non-monthly donors: suggest setting up monthly donation
-  if (!donor.isMonthlyDonor) {
+  if (!donor.isMonthlyDonor && !bmsPush) {
     body += '<p style="font-size:16px;color:#555;line-height:1.6;">Want to make an even bigger impact? Consider setting up a monthly donation:</p>'
       + '<div style="text-align:center;margin:16px 0;">'
       + '<a href="' + EMAIL_CONFIG.DONATE_BMS + '" style="display:inline-block;background:#9B1B30;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:bold;font-size:14px;margin:4px;">Support BMS Fund</a> '
@@ -287,7 +361,10 @@ function donorThankYou(donor) {
   body += '<p style="font-size:14px;color:#999;text-align:center;margin-top:24px;">Virtue, Diligence, Brotherly Love</p>';
 
   // Subject line adapts based on monthly vs non-monthly
-  var subject = donor.isMonthlyDonor
+  var bmsPct = bmsPush ? Math.floor(getBmsProgress_().total / getBmsProgress_().goal * 100) : 0;
+  var subject = bmsPush
+    ? 'Thank You, ' + donor.firstName + ' — The BMS Is ' + bmsPct + '% Funded!'
+    : donor.isMonthlyDonor
     ? donor.firstName + ', Thank You — ' + donor.streak + ' Months and Counting!'
     : 'Thank You for Your Donation, ' + donor.firstName + '!';
 
