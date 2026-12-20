@@ -272,8 +272,12 @@ function renderResultCard(member) {
     } else {
         // Zero donor CTA
         const is2020s = member.decade && member.decade.toLowerCase().includes('2020');
+        const decade2020s = (decadeData || []).find(d => d.label.toLowerCase() === '2020s');
+        const has2020sDonors = decade2020s && (decade2020s.donors > 0 || decade2020s.total > 0);
         const ctaText = is2020s
-            ? 'The 2020s haven\'t made it on the Donations by Decade board yet — be the first to represent your era!'
+            ? (has2020sDonors
+                ? 'The 2020s are on the board in the Decades Battle — add your name and help your era climb the ranks!'
+                : 'The 2020s haven\'t made it on the Donations by Decade board yet — be the first to represent your era!')
             : 'Make a difference today! Support your chapter by donating to one of our scholarship endowments below.';
         donorMessageHtml = `
             <div class="donate-cta">
@@ -531,8 +535,11 @@ function showDecadeLeaderboard() {
             </div>
             <div class="chart-container">
                 ${sorted.map((d, i) => {
-                    const sharePct = grandTotal > 0 ? ((d.total / grandTotal) * 100).toFixed(1) : '0.0';
-                    const pctHeight = grandTotal > 0 && d.total > 0 ? (parseFloat(sharePct) / maxPct) * 100 : 0;
+                    const shareRaw = grandTotal > 0 ? (d.total / grandTotal) * 100 : 0;
+                    const sharePct = shareRaw.toFixed(1);
+                    // A small but real share shouldn't read as zero: show "<0.1%" and a sliver of bar
+                    const shareText = d.total > 0 && shareRaw < 0.05 ? '&lt;0.1' : sharePct;
+                    const pctHeight = grandTotal > 0 && d.total > 0 ? Math.max((shareRaw / maxPct) * 100, 2) : 0;
                     const donorCount = d.donors || 0;
                     const donorHeight = donorCount > 0 ? (donorCount / maxDonors) * 100 : 0;
                     const isZero = d.total === 0;
@@ -540,7 +547,7 @@ function showDecadeLeaderboard() {
                         <div class="chart-group">
                             <div class="chart-bars">
                                 <div class="chart-bar-wrapper">
-                                    <span class="chart-bar-value chart-val-pct">${isZero ? '0%' : sharePct + '%'}</span>
+                                    <span class="chart-bar-value chart-val-pct">${isZero ? '0%' : shareText + '%'}</span>
                                     <div class="chart-bar chart-bar-pct" style="height: ${pctHeight}%"></div>
                                 </div>
                                 <div class="chart-bar-wrapper">
@@ -683,21 +690,17 @@ function renderFundProgress(fundData) {
     const container = document.getElementById('fund-progress');
     if (!container) return;
 
-    const activeFunds = [
-        { name: 'Balanced Man Scholarship', total: fundData.bms.total, goal: fundData.bms.goal, completed: false, fundKey: 'bms' },
+    const inProgressFunds = [
         { name: 'Leadership Fund', total: fundData.leadership.total, goal: fundData.leadership.goal, completed: false, fundKey: 'leadership' },
-    ];
-
-    const completedFunds = [
-        { name: 'John Jurewicz II Burning Heart Scholarship', total: 25000, goal: 25000, completed: true, scholarshipKey: 'jurewicz' },
-        { name: 'Patrick J. Taggart Jr. Passion Scholarship', total: 62500, goal: 62500, completed: true, scholarshipKey: 'taggart' },
-    ];
-
-    const memorialFund = [
+        { name: 'SigEp Learning Community (SLC) Fund', total: fundData.slc ? fundData.slc.total : 0, goal: null, completed: false, fundKey: 'slc' },
         { name: 'Campus Memorial', total: 25000, goal: null, memorial: true },
     ];
 
-    const allFunds = [...activeFunds, ...completedFunds, ...memorialFund];
+    const completedFunds = [
+        { name: 'Balanced Man Scholarship', total: fundData.bms.total, goal: fundData.bms.goal, completed: true, fundKey: 'bms' },
+        { name: 'John Jurewicz II Burning Heart Scholarship', total: 25000, goal: 25000, completed: true, scholarshipKey: 'jurewicz' },
+        { name: 'Patrick J. Taggart Jr. Passion Scholarship', total: 62500, goal: 62500, completed: true, scholarshipKey: 'taggart' },
+    ];
 
     const asOfText = fundData.asOfDate ? `As of ${fundData.asOfDate}` : '';
 
@@ -705,53 +708,13 @@ function renderFundProgress(fundData) {
         <h2 class="section-title">Fund Progress</h2>
         <div class="accent-divider accent-divider-center"></div>
         ${asOfText ? `<p class="fund-as-of">${asOfText}</p>` : ''}
+        <h3 class="fund-group-title">In Progress Funds</h3>
         <div class="fund-bars">
-            ${allFunds.map(fund => {
-                if (fund.memorial) {
-                    return `
-                    <div class="fund-bar-item fund-bar-clickable fund-bar-memorial" data-memorial="true">
-                        <div class="fund-bar-header">
-                            <span class="fund-bar-name">${fund.name}</span>
-                            <span class="fund-onhold-badge">Help Needed</span>
-                        </div>
-                        <div class="progress-bar-track">
-                            <div class="progress-bar-fill-memorial" style="width: 100%">
-                                <span class="progress-bar-label">Fundraising On Hold</span>
-                            </div>
-                        </div>
-                        <div class="fund-bar-amounts">
-                            <span>${formatCurrency(fund.total)} raised</span>
-                            <span>Goal: TBD</span>
-                        </div>
-                        <p class="fund-bar-hint">Click to view more</p>
-                    </div>`;
-                }
-                const pct = Math.min((fund.total / fund.goal) * 100, 100);
-                const fillClass = fund.completed ? 'progress-bar-fill-completed' : 'progress-bar-fill';
-                const label = fund.completed ? 'Completed' : `${Math.round(pct)}%`;
-                const hot = isOnFire(pct, fund.completed);
-                const clickableClass = (fund.completed || fund.fundKey) ? ' fund-bar-clickable' : '';
-                const dataAttr = fund.scholarshipKey ? `data-scholarship="${fund.scholarshipKey}"` : (fund.fundKey ? `data-fund="${fund.fundKey}"` : '');
-                const hintText = (fund.completed || fund.fundKey) ? 'Click to view more' : '';
-                return `
-                    <div class="fund-bar-item${clickableClass}${hot ? ' is-hot-item' : ''}" ${dataAttr}>
-                        <div class="fund-bar-header">
-                            <span class="fund-bar-name">${fund.name}</span>
-                            ${fund.completed ? '<span class="fund-completed-badge">Completed</span>' : ''}
-                        </div>
-                        <div class="progress-bar-track${hot ? ' is-hot' : ''}">
-                            <div class="${fillClass}${hot ? ' is-hot' : ''}" style="width: ${pct}%">
-                                <span class="progress-bar-label">${label}</span>
-                            </div>
-                            ${hot ? fireLayersHtml(pct) : ''}
-                        </div>
-                        <div class="fund-bar-amounts">
-                            <span>${formatCurrency(fund.total)} raised</span>
-                            <span>Goal: ${formatCurrency(fund.goal)}</span>
-                        </div>
-                        ${hintText ? `<p class="fund-bar-hint">${hintText}</p>` : ''}
-                    </div>`;
-            }).join('')}
+            ${inProgressFunds.map(fundBarHtml).join('')}
+        </div>
+        <h3 class="fund-group-title fund-group-title-completed">Completed Funds</h3>
+        <div class="fund-bars">
+            ${completedFunds.map(fundBarHtml).join('')}
         </div>
     `;
 
@@ -768,6 +731,75 @@ function renderFundProgress(fundData) {
 
     renderBmsPush(fundData.bms);
     show(container);
+}
+
+function fundBarHtml(fund) {
+    if (fund.memorial) {
+        return `
+        <div class="fund-bar-item fund-bar-clickable fund-bar-memorial" data-memorial="true">
+            <div class="fund-bar-header">
+                <span class="fund-bar-name">${fund.name}</span>
+                <span class="fund-onhold-badge">Help Needed</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill-memorial" style="width: 100%">
+                    <span class="progress-bar-label">Fundraising On Hold</span>
+                </div>
+            </div>
+            <div class="fund-bar-amounts">
+                <span>${formatCurrency(fund.total)} raised</span>
+                <span>Goal: TBD</span>
+            </div>
+            <p class="fund-bar-hint">Click to view more</p>
+        </div>`;
+    }
+
+    // In-progress fund with no target set yet: show the amount raised, no percentage
+    if (!fund.goal) {
+        return `
+        <div class="fund-bar-item fund-bar-clickable" data-fund="${fund.fundKey}">
+            <div class="fund-bar-header">
+                <span class="fund-bar-name">${fund.name}</span>
+                <span class="fund-tbd-badge">Target TBD</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill-tbd" style="width: 100%">
+                    <span class="progress-bar-label">${formatCurrency(fund.total)} raised so far</span>
+                </div>
+            </div>
+            <div class="fund-bar-amounts">
+                <span>${formatCurrency(fund.total)} raised</span>
+                <span>Goal: TBD</span>
+            </div>
+            <p class="fund-bar-hint">Click to view more</p>
+        </div>`;
+    }
+
+    const pct = fund.completed ? 100 : Math.min((fund.total / fund.goal) * 100, 100);
+    const fillClass = fund.completed ? 'progress-bar-fill-completed' : 'progress-bar-fill';
+    const label = fund.completed ? 'Completed' : `${Math.round(pct)}%`;
+    const hot = isOnFire(pct, fund.completed);
+    const clickableClass = (fund.completed || fund.fundKey) ? ' fund-bar-clickable' : '';
+    const dataAttr = fund.scholarshipKey ? `data-scholarship="${fund.scholarshipKey}"` : (fund.fundKey ? `data-fund="${fund.fundKey}"` : '');
+    const hintText = (fund.completed || fund.fundKey) ? 'Click to view more' : '';
+    return `
+        <div class="fund-bar-item${clickableClass}${hot ? ' is-hot-item' : ''}" ${dataAttr}>
+            <div class="fund-bar-header">
+                <span class="fund-bar-name">${fund.name}</span>
+                ${fund.completed ? '<span class="fund-completed-badge">Completed</span>' : ''}
+            </div>
+            <div class="progress-bar-track${hot ? ' is-hot' : ''}">
+                <div class="${fillClass}${hot ? ' is-hot' : ''}" style="width: ${pct}%">
+                    <span class="progress-bar-label">${label}</span>
+                </div>
+                ${hot ? fireLayersHtml(pct) : ''}
+            </div>
+            <div class="fund-bar-amounts">
+                <span>${formatCurrency(fund.total)} raised</span>
+                <span>Goal: ${formatCurrency(fund.goal)}</span>
+            </div>
+            ${hintText ? `<p class="fund-bar-hint">${hintText}</p>` : ''}
+        </div>`;
 }
 
 // ===========================
@@ -929,18 +961,49 @@ function showActiveFundDetail(key) {
         <div class="card scholarship-card active-fund-card">
             <h2 class="scholarship-title">Balanced Man Scholarship Endowment</h2>
             <div class="accent-divider"></div>
-            <p class="active-fund-goal-note">Goal: $125,000 &mdash; fully funds a <strong>$5,000 annual scholarship</strong> matched by Lawrence Tech for a combined <strong>$10,000 award</strong></p>
+            <p class="active-fund-goal-note"><strong>Completed!</strong> The $125,000 goal is reached &mdash; the endowment now funds a <strong>$5,000 annual scholarship</strong> matched by Lawrence Tech for a combined <strong>$10,000 award</strong></p>
             <div class="active-fund-section">
                 <h3 class="active-fund-heading">What This Fund Does</h3>
-                <p>The Balanced Man Scholarship Endowment supports the recruitment of the best men on campus at Lawrence Technological University by offering a competitive scholarship to outstanding incoming male freshman students. Once fully funded at $125,000, the endowment will generate $5,000 annually — and Lawrence Tech has committed to matching that award dollar-for-dollar, bringing the total scholarship to $10,000 for potential new members.</p>
+                <p>The Balanced Man Scholarship Endowment supports the recruitment of the best men on campus at Lawrence Technological University by offering a competitive scholarship to outstanding incoming male freshman students. Now fully funded at $125,000, the endowment generates $5,000 annually &mdash; and Lawrence Tech has committed to matching that award dollar-for-dollar, bringing the total scholarship to $10,000 for potential new members.</p>
             </div>
             <div class="active-fund-section">
                 <h3 class="active-fund-heading">Why It Matters</h3>
                 <p>The Balanced Man Scholarship is one of the most powerful recruitment tools in the SigEp playbook. It introduces high-achieving freshman students to the chapter with no obligation to join, creating meaningful relationships with the best men on campus right from the start. SigEp offers this scholarship at over 140 universities nationally, and MI Theta's endowment ensures our chapter can compete for top talent at Lawrence Tech year after year.</p>
             </div>
-            <div class="active-fund-donate">
-                <a href="${DONATE_BMS}" class="active-fund-donate-btn" target="_blank" rel="noopener noreferrer">Support the BMS Fund</a>
+            <p class="scholarship-campaign-note">Completed in 2026, fulfilling the Sacred Heart Promise the AVC made to the undergraduate chapter in 2021. Thank you to every brother who gave!</p>
+        </div>`;
+    } else if (key === 'slc') {
+        html = `
+        <div class="card scholarship-card active-fund-card">
+            <h2 class="scholarship-title">SigEp Learning Community (SLC) Fund</h2>
+            <div class="accent-divider"></div>
+            <p class="active-fund-goal-note">Fundraising target: <strong>TBD</strong></p>
+            <div class="active-fund-section">
+                <h3 class="active-fund-heading">What This Fund Does</h3>
+                <p>The SLC Fund supports MI Theta's SigEp Learning Community: the living-learning environment that helps brothers build the skills college doesn't teach in the classroom, like communication, conflict management, decision-making, project management and leading a healthy life. It backs the chapter programming, faculty and scholar involvement, and spaces that make the chapter a place to learn as well as live.</p>
             </div>
+            <div class="active-fund-section">
+                <h3 class="active-fund-heading">About SigEp Learning Communities</h3>
+                <p>SigEp started its Residential Learning Community (RLC) program in 2000, modeled on the residential colleges at Oxford, Cambridge, Yale and Harvard. In 2019 it was renamed SigEp Learning Communities to include chapters without a house and to align it with the Balanced Man Program. Chapters earn SLC status through an accreditation process and renew it every two years. Students in living-learning communities tend to earn higher grades and be more engaged on campus.</p>
+            </div>
+            <div class="active-fund-section">
+                <h3 class="active-fund-heading">People Involved</h3>
+                <div class="active-fund-programs">
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Vice President of SigEp Learning Community</span>
+                        <span class="active-fund-program-desc">Created by the Grand Chapter in 2021, this officer builds the chapter's learning environment and leads the Learning Community committee.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Faculty Fellows</span>
+                        <span class="active-fund-program-desc">Faculty members at the host university who support the chapter's member development, from academic help to working with the Balanced Man Program.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Resident Scholars</span>
+                        <span class="active-fund-program-desc">Graduate students who mentor brothers day to day, help younger members adjust to college, coach officers and encourage high academic achievement.</span>
+                    </div>
+                </div>
+            </div>
+            <p class="scholarship-campaign-note"><a href="https://sigep.org/the-sigep-experience/programs/sigep-learning-communities/" target="_blank" rel="noopener noreferrer">Learn more about SigEp Learning Communities</a></p>
         </div>`;
     } else if (key === 'leadership') {
         html = `
