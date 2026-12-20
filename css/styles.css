@@ -456,6 +456,12 @@ main {
     margin-bottom: 12px;
 }
 
+/* Long, low images (the chapter house) use the card's full width in the same 80px-tall slot */
+.donate-card-badge-wide {
+    width: 100%;
+    max-width: 240px;
+}
+
 .donate-card-label {
     font-family: var(--font-family);
     font-weight: 700;

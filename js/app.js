@@ -1,7 +1,33 @@
 document.addEventListener('DOMContentLoaded', () => {
     init();
     initShareButton();
+    initSlcDonateCard();
 });
+
+// SigEp giving link for the SLC Fund. Leave empty until the chapter has one:
+// the "Support the SLC Fund" card then opens the SLC write-up on this page instead.
+const SLC_DONATE_URL = '';
+
+function initSlcDonateCard() {
+    const card = document.getElementById('slc-donate-card');
+    if (!card) return;
+
+    if (SLC_DONATE_URL) {
+        card.href = SLC_DONATE_URL;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        return;
+    }
+
+    card.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Open the SLC write-up (it toggles, so only open it if it isn't showing)
+        const detail = document.getElementById('scholarship-detail');
+        const alreadyOpen = openActiveFundKey === 'slc' && detail && !detail.classList.contains('hidden');
+        if (!alreadyOpen) showActiveFundDetail('slc');
+        else detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+}
 
 function initShareButton() {
     const btn = document.getElementById('share-btn');
