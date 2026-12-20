@@ -188,7 +188,8 @@ async function fetchFundProgress() {
         `${SUMMARY.SHEET_NAME}!${SUMMARY.LEADERSHIP_TOTAL}`,
         `${SUMMARY.SHEET_NAME}!${SUMMARY.LEADERSHIP_GOAL}`,
         `${SUMMARY.SHEET_NAME}!${SUMMARY.BMS_TOTAL}`,
-        `${SUMMARY.SHEET_NAME}!${SUMMARY.BMS_GOAL}`
+        `${SUMMARY.SHEET_NAME}!${SUMMARY.BMS_GOAL}`,
+        `${SUMMARY.SHEET_NAME}!${SUMMARY.SLC_TOTAL}`
     ];
 
     const url = sheetsBatchUrl(SPREADSHEET_ID, ranges);
@@ -204,11 +205,13 @@ async function fetchFundProgress() {
     const leadershipGoal = parseFloat(String(vr[2]?.values?.[0]?.[0] || '0').replace(/[$,]/g, '')) || 0;
     const bmsTotal = parseFloat(String(vr[3]?.values?.[0]?.[0] || '0').replace(/[$,]/g, '')) || 0;
     const bmsGoal = parseFloat(String(vr[4]?.values?.[0]?.[0] || '0').replace(/[$,]/g, '')) || 0;
+    const slcTotal = parseFloat(String(vr[5]?.values?.[0]?.[0] || '0').replace(/[$,]/g, '')) || 0;
 
     return {
         asOfDate,
         leadership: { total: leadershipTotal, goal: leadershipGoal },
-        bms: { total: bmsTotal, goal: bmsGoal }
+        bms: { total: bmsTotal, goal: bmsGoal },
+        slc: { total: slcTotal }
     };
 }
 
@@ -339,12 +342,15 @@ async function fetchMonthlyDonors() {
 // ===========================
 
 async function fetchDecadeData() {
-    const { SPREADSHEET_ID, SUMMARY } = CONFIG;
+    const { SPREADSHEET_ID, SUMMARY, SHEET_NAME, COLUMNS } = CONFIG;
 
     const ranges = [
         `${SUMMARY.SHEET_NAME}!${SUMMARY.DECADE_LABELS}`,
         `${SUMMARY.SHEET_NAME}!${SUMMARY.DECADE_TOTALS}`,
-        `${SUMMARY.SHEET_NAME}!${SUMMARY.DECADE_DONORS}`
+        `${SUMMARY.SHEET_NAME}!${SUMMARY.DECADE_DONORS}`,
+        // Whole Master decade + total columns, to count donors per decade ourselves
+        `${SHEET_NAME}!${COLUMNS.DECADE}3:${COLUMNS.DECADE}`,
+        `${SHEET_NAME}!${COLUMNS.TOTAL_DONATIONS}3:${COLUMNS.TOTAL_DONATIONS}`
     ];
 
     const url = sheetsBatchUrl(SPREADSHEET_ID, ranges);
@@ -359,13 +365,28 @@ async function fetchDecadeData() {
     const totals = vr[1]?.values || [];
     const donors = vr[2]?.values || [];
 
+    // The Summary tab's donor counts (column E) only look at Master rows 3-475,
+    // so brothers added further down the sheet (the newest 2020s members) were
+    // never counted. Count donors straight from the whole Master sheet instead:
+    // any row with that decade and a total above $0, same rule as the Summary tab.
+    const masterDecades = vr[3]?.values || [];
+    const masterTotals = vr[4]?.values || [];
+    const donorCounts = {};
+    for (let i = 0; i < masterDecades.length; i++) {
+        const dec = String(masterDecades[i]?.[0] || '').trim().toLowerCase();
+        const amt = parseFloat(String(masterTotals[i]?.[0] || '0').replace(/[$,]/g, '')) || 0;
+        if (dec && amt > 0) donorCounts[dec] = (donorCounts[dec] || 0) + 1;
+    }
+    const haveMasterCounts = masterDecades.length > 0;
+
     const decades = [];
     const maxLen = Math.max(labels.length, totals.length);
 
     for (let i = 0; i < maxLen; i++) {
         const label = String(labels[i]?.[0] || '').trim();
         const total = parseFloat(String(totals[i]?.[0] || '0').replace(/[$,]/g, '')) || 0;
-        const donorCount = parseInt(String(donors[i]?.[0] || '0').replace(/,/g, ''), 10) || 0;
+        const sheetDonorCount = parseInt(String(donors[i]?.[0] || '0').replace(/,/g, ''), 10) || 0;
+        const donorCount = haveMasterCounts ? (donorCounts[label.toLowerCase()] || 0) : sheetDonorCount;
         if (label) {
             decades.push({ label, total, donors: donorCount });
         }

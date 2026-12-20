@@ -2214,3 +2214,45 @@ main {
     }
     .fire-embers { display: none; }
 }
+
+/* ===========================
+   Fund groups (In Progress / Completed)
+   =========================== */
+
+.fund-group-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--sigep-purple);
+    text-align: left;
+    margin: 8px 0 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.fund-group-title-completed {
+    color: #16a34a;
+    margin-top: 32px;
+}
+
+.progress-bar-fill-tbd {
+    height: 100%;
+    background: repeating-linear-gradient(45deg, var(--sigep-red), var(--sigep-red) 12px, var(--sigep-red-dark) 12px, var(--sigep-red-dark) 24px);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    min-width: 40px;
+}
+
+.fund-tbd-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--sigep-red-dark);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+}

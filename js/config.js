@@ -15,7 +15,7 @@ const CONFIG = {
     YEAR_DONOR_BASE_COL: 101, // CW = column 101
     YEAR_DONOR_COL_STEP: 6,
     CACHE_TTL_DAYS: 7,
-    CACHE_VERSION: 13, // Increment to force cache refresh when data structure changes
+    CACHE_VERSION: 14, // Increment to force cache refresh when data structure changes
     SUMMARY: {
         SHEET_NAME: 'Summary',
         AS_OF_DATE: 'J2',
@@ -23,6 +23,7 @@ const CONFIG = {
         LEADERSHIP_GOAL: 'K4',
         BMS_TOTAL: 'J5',
         BMS_GOAL: 'K5',
+        SLC_TOTAL: 'J6', // SigEp Learning Community (SLC) Fund, labeled RLC in the sheet
         DECADE_LABELS: 'A3:A9',
         DECADE_TOTALS: 'B3:B9',
         DECADE_DONORS: 'E3:E9'

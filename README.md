@@ -29,10 +29,12 @@ The Money Club Giving Lookup is a modern, responsive web application that integr
 - **The Sigma Circle** ($1 - $49)
 
 ### 📊 Fund Progress Tracking
-- Real-time progress bars for active scholarship funds
-- **Balanced Man Scholarship Fund**
-- **Leadership Fund**
-- Completed scholarship fund history:
+- **In Progress Funds** with real-time progress bars:
+  - **Leadership Fund**
+  - **SigEp Learning Community (SLC) Fund** (amount from `Summary!J6`, target TBD)
+  - Campus Memorial (on hold)
+- **Completed Funds**:
+  - Balanced Man Scholarship ($125,000, completed 2026)
   - John Jurewicz II Burning Heart Scholarship ($25,000)
   - Patrick J. Taggart Jr. Passion Scholarship ($62,500)
 
