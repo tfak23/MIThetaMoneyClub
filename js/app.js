@@ -987,6 +987,36 @@ function showActiveFundDetail(key) {
                 <p>SigEp started its Residential Learning Community (RLC) program in 2000, modeled on the residential colleges at Oxford, Cambridge, Yale and Harvard. In 2019 it was renamed SigEp Learning Communities to include chapters without a house and to align it with the Balanced Man Program. Chapters earn SLC status through an accreditation process and renew it every two years. Students in living-learning communities tend to earn higher grades and be more engaged on campus.</p>
             </div>
             <div class="active-fund-section">
+                <h3 class="active-fund-heading">What It Takes to Be an SLC</h3>
+                <p>SigEp's 2026 SLC accreditation rubric scores chapters on six areas. To be eligible at all, a chapter needs a Faculty Fellow listed on mySigEp, no sanctioned incident in the past year, and good financial standing with the Grand Chapter.</p>
+                <div class="active-fund-programs">
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Faculty Fellows and Engagement</span>
+                        <span class="active-fund-program-desc">At least one Faculty Fellow with a written role who is consistently involved with the chapter. The strongest chapters add a Resident or Graduate Scholar, a learning community mentor, and even a course taught just for brothers.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">GPA</span>
+                        <span class="active-fund-program-desc">A chapter GPA above 3.0 every term of the previous academic year, ideally also above the all-men's average.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Substance-Free Learning Space</span>
+                        <span class="active-fund-program-desc">A dedicated, substance-free learning space in the house or on campus that brothers actually use, with the best chapters improving those spaces over time.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Retention</span>
+                        <span class="active-fund-program-desc">Keeping at least 70% of members who joined in the past four years, with more than 80% as the mark of an SLC at its best, and using the standards board to hold members accountable.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Academic Plan and Brother Support</span>
+                        <span class="active-fund-program-desc">An academic plan that uses the Faculty Fellow and campus resources, supports brothers at every level of achievement, and celebrates the ones who excel.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Programming Calendar</span>
+                        <span class="active-fund-program-desc">A full 12 months of SLC and Balanced Man Program events, mostly led by content experts with real experience in their field rather than by undergraduates alone.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="active-fund-section">
                 <h3 class="active-fund-heading">People Involved</h3>
                 <div class="active-fund-programs">
                     <div class="active-fund-program-item">
