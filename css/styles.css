@@ -456,6 +456,10 @@ main {
     margin-bottom: 12px;
 }
 
+.donate-card-badge-wide {
+    width: 130px;
+}
+
 .donate-card-label {
     font-family: var(--font-family);
     font-weight: 700;
