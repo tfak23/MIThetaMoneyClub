@@ -2262,3 +2262,32 @@ main {
     padding: 2px 10px;
     border-radius: var(--radius-pill);
 }
+
+/* Quick glance at what each completed fund awards */
+.fund-glance {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #f0fdf4;
+    border-left: 3px solid #16a34a;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--sigep-text);
+    transition: background 0.2s ease;
+}
+
+.fund-bar-clickable:hover .fund-glance {
+    background: #dcfce7;
+}
+
+.fund-glance-award {
+    font-weight: 600;
+}
+
+.fund-glance-recipients {
+    margin-top: 2px;
+    color: var(--sigep-text-light);
+}
+
+.fund-glance-recipients:empty {
+    display: none;
+}
