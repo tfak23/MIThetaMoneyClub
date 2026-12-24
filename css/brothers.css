@@ -1,0 +1,117 @@
+/* Brother map page. Colors, cards and type come from styles.css. */
+
+.map-card { text-align: center; }
+
+.map-card-top {
+    margin-top: -24px;
+    position: relative;
+    z-index: 1;
+}
+
+.brother-map {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.brother-map path {
+    fill: var(--sigep-white);
+    stroke: var(--sigep-purple);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+
+.brother-map path.on { fill: #eee4ec; }
+
+.brother-map circle {
+    fill: var(--sigep-red);
+    stroke: var(--sigep-white);
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.dimmed circle { opacity: 0.15; }
+.dimmed circle.lit { opacity: 1; }
+
+.map-readout {
+    min-height: 3em;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.brothers-section {
+    padding-top: 48px;
+    text-align: center;
+}
+
+.state-list {
+    columns: 3;
+    column-gap: 32px;
+    text-align: left;
+}
+
+.state-list section {
+    break-inside: avoid;
+    padding-bottom: 16px;
+}
+
+.state-list h3,
+.bio-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sigep-purple);
+}
+
+.state-list ul,
+.michigan-card ul { list-style: none; }
+
+.state-list li,
+.michigan-card li { font-size: 0.95rem; }
+
+.michigan-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+    text-align: left;
+}
+
+/* The section title above already says Michigan */
+.michigan-card h3 { display: none; }
+
+.michigan-card ul {
+    columns: 2;
+    column-gap: 20px;
+}
+
+.bio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    text-align: left;
+}
+
+.bio-card {
+    flex: 1 1 380px;
+    padding: 24px;
+}
+
+.bio-card p {
+    margin-top: 4px;
+    font-size: 0.95rem;
+}
+
+.link-card-note {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--sigep-text-light);
+}
+
+@media (max-width: 700px) {
+    .state-list { columns: 2; column-gap: 20px; }
+    .michigan-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .bio-card { flex-basis: 100%; }
+    #us-map circle { r: 10px; }
+}
