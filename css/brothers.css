@@ -78,8 +78,6 @@
 .missing-list section { break-inside: auto; }
 .missing-list h3 { break-after: avoid; }
 
-.missing-cta { margin-top: 20px; }
-
 .michigan-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -87,9 +85,6 @@
     align-items: center;
     text-align: left;
 }
-
-/* The section title above already says Michigan */
-.michigan-card h3 { display: none; }
 
 .michigan-card ul {
     columns: 2;
@@ -120,10 +115,124 @@
     color: var(--sigep-text-light);
 }
 
+/* Collapsible cards */
+.fold { text-align: left; }
+
+.fold summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    color: var(--sigep-purple);
+}
+
+.fold summary::-webkit-details-marker { display: none; }
+
+.fold summary::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border: solid var(--sigep-red);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.fold[open] summary::after { transform: rotate(-135deg); }
+
+.missing-list {
+    margin: 16px 0 24px;
+}
+
+.missing-list button {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.missing-list button:hover {
+    color: var(--sigep-red);
+    text-decoration: underline;
+}
+
+/* Forms */
+.brother-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 20px;
+    padding-top: 16px;
+}
+
+.missing-list + .brother-form {
+    padding-top: 24px;
+    border-top: 1px solid var(--sigep-mid-gray);
+}
+
+.brother-form label {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-wide { grid-column: 1 / -1; }
+
+.form-input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 10px 14px;
+    border: 2px solid var(--sigep-mid-gray);
+    border-radius: var(--radius-input);
+    background: var(--sigep-white);
+    font-family: var(--font-family);
+    font-size: 1rem;
+    color: var(--sigep-text);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--sigep-red);
+}
+
+.form-trap {
+    position: absolute;
+    left: -9999px;
+}
+
+.brother-form button {
+    justify-self: center;
+    border: 0;
+    font-family: var(--font-family);
+    cursor: pointer;
+}
+
+.brother-form button:disabled { opacity: 0.6; }
+
+.form-note {
+    font-size: 0.85rem;
+    color: var(--sigep-text-light);
+}
+
+.form-status {
+    text-align: center;
+    font-weight: 500;
+}
+
+.form-status:empty { display: none; }
+
 @media (max-width: 700px) {
     .state-list,
     .missing-list { columns: 2; column-gap: 20px; }
     .michigan-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .bio-card { flex-basis: 100%; }
+    .brother-form { grid-template-columns: minmax(0, 1fr); }
     #us-map circle { r: 10px; }
 }
