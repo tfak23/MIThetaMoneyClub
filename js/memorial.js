@@ -10,7 +10,7 @@ const SITE_API = 'https://script.google.com/macros/s/AKfycbyo0PY9aaxTXhaayDuYhTw
 const CHAPTER_EMAIL = 'sigep.mitheta.alumni@gmail.com';
 const FOUNDED = 1971;
 const ANNIVERSARY = [9, 23]; // October 23, the day the chapter was founded
-const SMALL_PLAQUES = 16;
+const SMALL_PLAQUES = 10; // 55th through 100th
 
 const byId = id => document.getElementById(id);
 let brothers = MEMORIAL;
@@ -80,8 +80,11 @@ function render() {
             node.dataset.plaque = plaque;
             node.append(el('span', { textContent: `${count} ${count === 1 ? 'name' : 'names'}` }));
         }
-        node.style.setProperty('--row', Math.floor((plaque - 1) / 4) + 1);
-        node.style.setProperty('--col', [1, 2, 4, 5][(plaque - 1) % 4]);
+        // Four to a row. The last row has two, so each one spans both columns on its side.
+        const wide = plaque > 8;
+        node.style.setProperty('--row', wide ? 3 : Math.ceil(plaque / 4));
+        node.style.setProperty('--col', wide ? ['1 / 3', '4 / 6'][plaque - 9] : [1, 2, 4, 5][(plaque - 1) % 4]);
+        if (wide) node.classList.add('wide');
         wall.append(node);
     }
     wall.querySelectorAll('button').forEach(p => {
