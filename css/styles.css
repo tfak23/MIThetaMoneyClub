@@ -2291,3 +2291,74 @@ main {
 .fund-glance-recipients:empty {
     display: none;
 }
+/* ===========================
+   Site menu (hamburger, top right on every page)
+   =========================== */
+
+.site-header {
+    position: relative;
+}
+
+.site-menu {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 200;
+    text-align: left;
+}
+
+.site-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-input);
+    color: var(--sigep-white);
+    cursor: pointer;
+    list-style: none;
+}
+
+.site-menu-btn::-webkit-details-marker {
+    display: none;
+}
+
+.site-menu-btn:hover,
+.site-menu[open] .site-menu-btn {
+    background: var(--sigep-red-dark);
+}
+
+.site-menu-btn:focus-visible {
+    outline: 2px solid var(--sigep-white);
+}
+
+.site-menu-panel {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    width: 200px;
+    overflow: hidden;
+    background: var(--sigep-white);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.site-menu-panel a {
+    display: block;
+    padding: 14px 18px;
+    border-left: 4px solid transparent;
+    color: var(--sigep-dark);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.site-menu-panel a:hover,
+.site-menu-panel a:focus-visible {
+    background: var(--sigep-light-gray);
+}
+
+.site-menu-panel a[aria-current="page"] {
+    border-left-color: var(--sigep-red);
+    color: var(--sigep-red-dark);
+    font-weight: 700;
+}

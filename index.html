@@ -9,11 +9,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
     <!-- Header -->
     <header class="site-header">
+        <details class="site-menu" id="site-menu">
+            <summary class="site-menu-btn" aria-label="Menu">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </summary>
+            <nav class="site-menu-panel" aria-label="Site pages">
+                <a href="index.html" aria-current="page">Money Club</a>
+                <a href="brothers.html">Our Brothers</a>
+            </nav>
+        </details>
         <div class="container">
             <h1 class="site-title">Money Club</h1>
             <p class="site-subtitle">MI Theta Chapter &middot; Sigma Phi Epsilon</p>
@@ -142,6 +153,18 @@
                 </div>
             </div>
         </section>
+
+        <!-- Brother Map -->
+        <section class="leaderboards-section">
+            <h2 class="section-title">Our Brothers</h2>
+            <div class="accent-divider accent-divider-center"></div>
+        </section>
+        <section class="donate-section">
+            <a href="brothers.html" class="donate-card donate-card-alt">
+                <img src="assets/badges/brother-map.svg" alt="Map of the United States with a dot for each brother's city" class="donate-card-badge donate-card-badge-wide" />
+                <span class="donate-card-label">See Where Brothers Are</span>
+            </a>
+        </section>
     </main>
 
     <!-- Footer -->
@@ -158,5 +181,6 @@
     <script src="js/sheets-api.js"></script>
     <script src="js/search.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/menu.js"></script>
 </body>
 </html>
