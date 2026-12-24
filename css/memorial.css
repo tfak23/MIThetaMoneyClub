@@ -5,12 +5,12 @@
     text-align: center;
 }
 
-/* The plaque on top, the years under it in stacks of 1-2-2-2-2-2 starting with the 50th */
+/* The plaque on top, the years under it: 50th, 55th and 60th centered, then two rows of four.
+   Eight narrow columns, two per button, so the row of three can sit half a button in. */
 .memorial-wall {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: auto repeat(2, 72px);
-    grid-auto-flow: column;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: minmax(64px, auto);
     gap: 10px;
     width: min(1160px, 100vw - 40px);
     margin-left: 50%;
@@ -36,8 +36,10 @@
     text-align: center;
 }
 
-.plaque.first { grid-area: 2 / 1 / 4 / 2; }
-.dedication { grid-area: 1 / 1 / 2 / 7; scroll-margin-top: 12px; }
+.plaque { grid-column: span 2; }
+.plaque.first { grid-column: 2 / span 2; }
+.plaque:nth-of-type(4) { grid-column: 1 / span 2; }
+.dedication { grid-column: 1 / -1; scroll-margin-top: 12px; }
 
 button.plate {
     cursor: pointer;
@@ -52,7 +54,6 @@ button.plate[aria-pressed="true"] {
 }
 
 .plaque strong { font-size: 1.1rem; }
-.plaque.first strong { font-size: 1.4rem; }
 .plaque span { font-size: 0.8rem; }
 
 /* The anniversary on the center plaque right now */
@@ -129,16 +130,12 @@ button.plate[aria-pressed="true"] { background: #b08d57; color: #2a2321; }
 
 @media (max-width: 860px) {
     .memorial-wall {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-template-rows: none;
-        grid-auto-flow: row;
+        grid-auto-rows: minmax(60px, auto);
         gap: 8px;
         padding: 12px;
     }
 
-    .plaque { min-height: 60px; padding: 4px; }
-    .plaque.first { grid-area: auto / span 2; }
-    .dedication { grid-area: 1 / 1 / 2 / 5; }
+    .plaque { padding: 4px; }
     .dedication-names { columns: 2; }
 }
 
