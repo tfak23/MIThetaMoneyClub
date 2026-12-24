@@ -174,7 +174,8 @@ function siteAddToMailchimp_(email, row) {
       if (members[i].email === email) return 'Already there: ' + members[i].status;
     }
     for (let i = 0; i < members.length; i++) {
-      if (members[i].roll === row.roll) return 'Not added: listed under ' + members[i].email + ' (' + members[i].status + ')';
+      // "cleaned" means his old address bounced, so a new one is exactly what we want
+      if (members[i].roll === row.roll && members[i].status !== 'cleaned') return 'Not added: listed under ' + members[i].email + ' (' + members[i].status + ')';
     }
     const fields = { FNAME: row.first, LNAME: row.last };
     fields[getMcRollTag()] = row.roll;
