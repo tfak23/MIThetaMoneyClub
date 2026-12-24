@@ -8,7 +8,7 @@
 /* Left to right: badge, two columns of plaques, dedication plaque, two columns, crest */
 .memorial-wall {
     display: grid;
-    grid-template-columns: 110px repeat(2, 88px) minmax(0, 1fr) repeat(2, 88px) 110px;
+    grid-template-columns: 160px repeat(2, 80px) minmax(0, 1fr) repeat(2, 80px) 160px;
     grid-template-rows: repeat(4, minmax(104px, auto));
     gap: 10px;
     width: min(1160px, 100vw - 40px);
@@ -42,9 +42,9 @@
 
 .symbol {
     align-self: center;
-    aspect-ratio: 3 / 4;
-    font-size: 1.6rem;
-    font-weight: 700;
+    width: 100%;
+    height: auto;
+    padding: 0;
 }
 
 button.plate {
@@ -134,7 +134,7 @@ button.plate[aria-pressed="true"] {
     .dedication { grid-area: 1 / 1 / 2 / 5; }
     .badge-plate { grid-area: 2 / 1 / 3 / 3; }
     .crest-plate { grid-area: 2 / 3 / 3 / 5; }
-    .symbol { align-self: stretch; aspect-ratio: auto; }
+    .symbol { width: min(100%, 150px); justify-self: center; }
     .plaque { grid-area: auto; min-height: 84px; padding: 4px; }
 }
 
