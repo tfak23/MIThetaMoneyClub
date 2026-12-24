@@ -5,11 +5,11 @@
     text-align: center;
 }
 
-/* Left to right: two columns of year buttons, the center plaque, two columns */
+/* The years stack on the left, the 50th on its own and then two to a row, with the plaque beside them */
 .memorial-wall {
     display: grid;
-    grid-template-columns: repeat(2, 104px) minmax(0, 1fr) repeat(2, 104px);
-    grid-template-rows: repeat(3, minmax(142px, 1fr));
+    grid-template-columns: repeat(2, 120px) minmax(0, 1fr);
+    grid-template-rows: repeat(6, minmax(70px, 1fr));
     gap: 10px;
     width: min(1160px, 100vw - 40px);
     margin-left: 50%;
@@ -35,8 +35,8 @@
     text-align: center;
 }
 
-.plaque { grid-row: var(--row); grid-column: var(--col); }
-.dedication { grid-area: 1 / 3 / 4 / 4; }
+.plaque.first { grid-column: 1 / 3; }
+.dedication { grid-area: 1 / 3 / 7 / 4; scroll-margin-top: 12px; }
 
 button.plate {
     cursor: pointer;
@@ -123,10 +123,9 @@ button.plate[aria-pressed="true"] { background: #b08d57; color: #2a2321; }
         padding: 12px;
     }
 
-    /* Year buttons first, so choosing one shows its names right below */
-    .plaque { grid-area: auto; min-height: 60px; padding: 4px; }
-    .plaque.first { grid-column: span 2; }
-    .dedication { grid-area: auto / 1 / auto / 5; order: 1; }
+    /* Plaque first, years below it */
+    .plaque { min-height: 60px; padding: 4px; }
+    .dedication { grid-area: 1 / 1 / 2 / 5; }
     .dedication-names { columns: 2; }
 }
 

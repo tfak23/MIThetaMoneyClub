@@ -2,9 +2,8 @@
 // Memorial page: the dedication wall, plaque names, and the "let us know" form
 // ===========================
 //
-// The buttons around the center choose an anniversary, and the center plaque shows its names.
-// The 50th holds everyone who passed up to then. After that there is one every five years,
-// placed left to right and top to bottom: 50th | 55th, 60th, then 65th, 70th | 75th, 80th...
+// The year buttons choose an anniversary, and the center plaque shows its names.
+// The 50th holds everyone who passed up to then. After that there is one every five years.
 
 const SITE_API = 'https://script.google.com/macros/s/AKfycbyo0PY9aaxTXhaayDuYhTwbVhXJHBJN3AY9qpgV7xAJb7tpuiqfNT9ftOXk7lRaKw/exec';
 const CHAPTER_EMAIL = 'sigep.mitheta.alumni@gmail.com';
@@ -96,14 +95,13 @@ function render() {
             el('span', { textContent: year(plaque) }));
         node.dataset.plaque = plaque;
         node.setAttribute('aria-controls', 'dedication');
-        // Four places to a row, two on each side. The 50th takes the first two.
-        const place = plaque ? plaque + 1 : 0;
-        node.style.setProperty('--row', Math.floor(place / 4) + 1);
-        node.style.setProperty('--col', plaque ? [1, 2, 4, 5][place % 4] : '1 / 3');
-        node.onclick = () => { chosen = plaque; show(plaque); };
-        // Hovering previews an anniversary. Moving away goes back to the one that was clicked.
-        node.onmouseenter = () => show(plaque);
-        node.onmouseleave = () => show(chosen);
+        node.onclick = () => {
+            chosen = plaque;
+            show(plaque);
+            // On phones the years sit below the plaque, so bring it back into view
+            const center = byId('dedication');
+            if (center.getBoundingClientRect().top < 0) center.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
         wall.append(node);
     }
     holdHeight();
