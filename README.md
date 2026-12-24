@@ -31,8 +31,8 @@ The Money Club Giving Lookup is a modern, responsive web application that integr
 ### 📊 Fund Progress Tracking
 - **In Progress Funds** with real-time progress bars:
   - **Leadership Fund**
-  - **SigEp Learning Community (SLC) Fund** (amount from `Summary!J6`, target TBD)
-  - Campus Memorial (on hold)
+  - **SigEp Learning Community (SLC) Fund** (gifts above the $25,808.94 starting balance in `Summary!J6`, goal $25,000–$40,000)
+  - Campus Memorial (on hold, $25,000 raised of $50,000)
 - **Completed Funds**:
   - Balanced Man Scholarship ($125,000, completed 2026)
   - John Jurewicz II Burning Heart Scholarship ($25,000)
