@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css?v=2">
     <link rel="stylesheet" href="css/brothers.css?v=3">
-    <link rel="stylesheet" href="css/memorial.css?v=4">
+    <link rel="stylesheet" href="css/memorial.css?v=5">
 </head>
 <body>
     <!-- Header -->
@@ -52,26 +52,20 @@
         <section class="memorial-intro">
             <h2 class="section-title">In Memory of Our Brothers</h2>
             <div class="accent-divider accent-divider-center"></div>
-            <p class="levels-subtext">Tap a plaque to read the names</p>
+            <p class="levels-subtext">Choose an anniversary to see the names</p>
         </section>
 
         <section class="memorial-wall" id="wall" aria-label="Memorial wall">
-            <button type="button" class="plate dedication" id="dedication" data-plaque="0" aria-controls="names">
+            <div class="plate dedication" id="dedication" aria-live="polite">
                 <img class="corner corner-left" src="assets/badges/wall-crest.svg?v=2" alt="Sigma Phi Epsilon crest" />
                 <img class="corner corner-right" src="assets/badges/wall-badge.svg?v=2" alt="Founders badge" />
                 <span class="dedication-letters">&Sigma;&Phi;&Epsilon;</span>
                 <span class="dedication-chapter">Sigma Phi Epsilon <span class="dot">&middot;</span> Michigan Theta</span>
-                <span class="dedication-title">Memorial Lecture Garden</span>
-                <span class="dedication-text">In memory of the brothers who passed before our 50th Anniversary</span>
-                <span class="dedication-names" id="dedication-names"></span>
-            </button>
-        </section>
-
-        <!-- Names on the chosen plaque -->
-        <section class="card names-card" id="names" aria-live="polite">
-            <h3 id="names-title"></h3>
-            <p class="form-note" id="names-note"></p>
-            <ul id="names-list"></ul>
+                <h3 class="dedication-title">Memorial Lecture Garden</h3>
+                <p class="dedication-year" id="plaque-year"></p>
+                <p class="dedication-text" id="plaque-text"></p>
+                <ul class="dedication-names" id="plaque-names"></ul>
+            </div>
         </section>
 
         <!-- Tell us -->
@@ -105,7 +99,7 @@
     </footer>
 
     <script src="js/memorial-data.js?v=4"></script>
-    <script src="js/memorial.js?v=4"></script>
+    <script src="js/memorial.js?v=5"></script>
     <script src="js/menu.js"></script>
 </body>
 </html>

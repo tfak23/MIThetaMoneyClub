@@ -2,19 +2,19 @@
 // Memorial page: the dedication wall, plaque names, and the "let us know" form
 // ===========================
 //
-// The center plaque holds brothers who passed before the 50th Anniversary. After that, one
-// small plaque per five years, placed left to right and top to bottom around the center:
-// 55th, 60th | 65th, 70th, then 75th on the next row, and so on.
+// The buttons around the center choose an anniversary, and the center plaque shows its names.
+// The 50th holds everyone who passed up to then. After that there is one every five years,
+// placed left to right and top to bottom: 50th | 55th, 60th, then 65th, 70th | 75th, 80th...
 
 const SITE_API = 'https://script.google.com/macros/s/AKfycbyo0PY9aaxTXhaayDuYhTwbVhXJHBJN3AY9qpgV7xAJb7tpuiqfNT9ftOXk7lRaKw/exec';
 const CHAPTER_EMAIL = 'sigep.mitheta.alumni@gmail.com';
 const FOUNDED = 1971;
 const ANNIVERSARY = [9, 23]; // October 23, the day the chapter was founded
-const SMALL_PLAQUES = 10; // 55th through 100th
+const LAST_PLAQUE = 10; // 0 is the 50th, 1 the 55th, up to 10 for the 100th
 
 const byId = id => document.getElementById(id);
 let brothers = MEMORIAL;
-let chosen = 1; // 0 is the center plaque, 1 is the 55th, 2 the 60th...
+let chosen = 0;
 
 // Build an element. Text always goes in as text, never as HTML.
 function el(tag, props = {}, ...children) {
@@ -42,7 +42,7 @@ function plaqueFor(b) {
     const when = parseDate(b.d);
     const time = when ? when.time : new Date();
     let plaque = 0;
-    while (plaque < SMALL_PLAQUES && time > new Date(FOUNDED + anniversary(plaque), ...ANNIVERSARY)) plaque++;
+    while (plaque < LAST_PLAQUE && time > new Date(FOUNDED + anniversary(plaque), ...ANNIVERSARY)) plaque++;
     return plaque;
 }
 
@@ -51,14 +51,20 @@ function onPlaque(plaque) {
     return brothers.filter(b => plaqueFor(b) === plaque).sort((a, b) => time(a) - time(b));
 }
 
-function choose(plaque) {
-    chosen = plaque;
-    const list = onPlaque(plaque);
-    byId('names-title').textContent = plaque === 0 ? 'Dedication Plaque' : `${ordinal(anniversary(plaque))} Anniversary Plaque`;
-    byId('names-note').textContent = plaque === 0
-        ? 'Brothers who passed before our 50th Anniversary in 2021'
-        : `Brothers who passed between our ${ordinal(anniversary(plaque) - 5)} and ${ordinal(anniversary(plaque))} Anniversaries, ${FOUNDED + anniversary(plaque) - 5} to ${FOUNDED + anniversary(plaque)}`;
-    byId('names-list').replaceChildren(...list.map(b => {
+const year = plaque => FOUNDED + anniversary(plaque);
+
+function describe(plaque) {
+    const nth = ordinal(anniversary(plaque));
+    if (plaque === 0) return `In memory of the brothers who passed before our ${nth} Anniversary`;
+    if (!onPlaque(plaque).length) return `This plaque is reserved for our ${nth} Anniversary`;
+    return `In memory of the brothers who passed between our ${ordinal(anniversary(plaque - 1))} and ${nth} Anniversaries`;
+}
+
+// Put an anniversary on the center plaque
+function show(plaque) {
+    byId('plaque-year').textContent = `${ordinal(anniversary(plaque))} Anniversary, ${year(plaque)}`;
+    byId('plaque-text').textContent = describe(plaque);
+    byId('plaque-names').replaceChildren(...onPlaque(plaque).map(b => {
         const when = parseDate(b.d);
         const details = [b.f && 'Founder', when && when.year && `passed in ${when.year}`].filter(Boolean).join(', ').replace(/^p/, 'P');
         return el('li', { textContent: label(b) }, ...(details ? [el('small', { textContent: details })] : []));
@@ -66,35 +72,41 @@ function choose(plaque) {
     document.querySelectorAll('#wall button').forEach(p => p.setAttribute('aria-pressed', String(+p.dataset.plaque === plaque)));
 }
 
+// Keep the center plaque as tall as its longest list, so the page doesn't jump between years
+function holdHeight() {
+    const center = byId('dedication');
+    center.style.minHeight = '';
+    let tallest = 0;
+    for (let plaque = 0; plaque <= LAST_PLAQUE; plaque++) {
+        if (!onPlaque(plaque).length) continue;
+        show(plaque);
+        tallest = Math.max(tallest, center.offsetHeight);
+    }
+    center.style.minHeight = `${tallest}px`;
+    show(chosen);
+}
+
 function render() {
     const wall = byId('wall');
     wall.querySelectorAll('.plaque').forEach(p => p.remove());
-    byId('dedication-names').replaceChildren(...onPlaque(0).map(b => el('span', { textContent: label(b) })));
-    for (let plaque = 1; plaque <= SMALL_PLAQUES; plaque++) {
+    for (let plaque = 0; plaque <= LAST_PLAQUE; plaque++) {
         const count = onPlaque(plaque).length;
-        const node = el(count ? 'button' : 'div', { className: `plate plaque${count ? '' : ' blank'}` },
+        const node = el('button', { type: 'button', className: `plate plaque${count ? '' : ' blank'}${plaque ? '' : ' first'}` },
             el('strong', { textContent: ordinal(anniversary(plaque)) }),
-            el('span', { textContent: FOUNDED + anniversary(plaque) }));
-        if (count) {
-            node.type = 'button';
-            node.dataset.plaque = plaque;
-            node.append(el('span', { textContent: `${count} ${count === 1 ? 'name' : 'names'}` }));
-        }
-        // Four to a row. The last row has two, so each one spans both columns on its side.
-        const wide = plaque > 8;
-        node.style.setProperty('--row', wide ? 3 : Math.ceil(plaque / 4));
-        node.style.setProperty('--col', wide ? ['1 / 3', '4 / 6'][plaque - 9] : [1, 2, 4, 5][(plaque - 1) % 4]);
-        if (wide) node.classList.add('wide');
+            el('span', { textContent: year(plaque) }));
+        node.dataset.plaque = plaque;
+        node.setAttribute('aria-controls', 'dedication');
+        // Four places to a row, two on each side. The 50th takes the first two.
+        const place = plaque ? plaque + 1 : 0;
+        node.style.setProperty('--row', Math.floor(place / 4) + 1);
+        node.style.setProperty('--col', plaque ? [1, 2, 4, 5][place % 4] : '1 / 3');
+        node.onclick = () => { chosen = plaque; show(plaque); };
+        // Hovering previews an anniversary. Moving away goes back to the one that was clicked.
+        node.onmouseenter = () => show(plaque);
+        node.onmouseleave = () => show(chosen);
         wall.append(node);
     }
-    wall.querySelectorAll('button').forEach(p => {
-        p.onclick = () => {
-            choose(+p.dataset.plaque);
-            byId('names').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-        p.onmouseenter = () => choose(+p.dataset.plaque);
-    });
-    choose(chosen);
+    holdHeight();
 }
 
 async function loadLive() {
@@ -111,6 +123,13 @@ async function loadLive() {
 document.addEventListener('DOMContentLoaded', () => {
     render();
     loadLive();
+    document.fonts.ready.then(holdHeight);
+    let width = window.innerWidth;
+    window.addEventListener('resize', () => {
+        if (window.innerWidth === width) return; // phone address bars resize the height while scrolling
+        width = window.innerWidth;
+        holdHeight();
+    });
 
     const form = byId('passed-form');
     const status = form.querySelector('.form-status');

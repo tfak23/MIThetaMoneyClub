@@ -5,11 +5,11 @@
     text-align: center;
 }
 
-/* Left to right: two columns of plaques, dedication plaque, two columns */
+/* Left to right: two columns of year buttons, the center plaque, two columns */
 .memorial-wall {
     display: grid;
     grid-template-columns: repeat(2, 104px) minmax(0, 1fr) repeat(2, 104px);
-    grid-template-rows: repeat(3, minmax(142px, auto));
+    grid-template-rows: repeat(3, minmax(142px, 1fr));
     gap: 10px;
     width: min(1160px, 100vw - 40px);
     margin-left: 50%;
@@ -51,7 +51,11 @@ button.plate[aria-pressed="true"] {
 }
 
 .plaque strong { font-size: 1.1rem; }
+.plaque.first strong { font-size: 1.4rem; }
 .plaque span { font-size: 0.8rem; }
+
+/* The anniversary on the center plaque right now */
+button.plate[aria-pressed="true"] { background: #b08d57; color: #2a2321; }
 
 /* Anniversaries still to come */
 .plaque.blank {
@@ -83,49 +87,32 @@ button.plate[aria-pressed="true"] {
 .dedication-chapter { font-size: 0.95rem; font-weight: 500; }
 .dedication-title { margin-top: 8px; font-size: 1.35rem; font-weight: 700; }
 
+.dedication-year { margin-top: 10px; font-size: 1.05rem; font-weight: 700; color: #f3dca6; }
+
 .dedication-text {
-    max-width: 34ch;
-    margin: 6px 0 14px;
-    padding-bottom: 14px;
+    max-width: 40ch;
+    margin: 4px 0 16px;
+    padding-bottom: 16px;
     border-bottom: 1px solid #b08d57;
     font-size: 0.9rem;
 }
 
 .dedication-names {
-    columns: 2;
-    column-gap: 20px;
+    columns: 3;
+    column-gap: 16px;
     width: 100%;
-    font-size: 0.9rem;
-    line-height: 1.7;
-}
-
-.dedication-names span { display: block; break-inside: avoid; }
-
-.names-card { margin-top: 24px; }
-
-.names-card h3 {
-    font-size: 1.25rem;
-    color: var(--sigep-purple);
-}
-
-.names-card ul {
-    columns: 2;
-    column-gap: 32px;
-    margin-top: 16px;
     list-style: none;
-}
-
-.names-card li {
-    break-inside: avoid;
-    padding-bottom: 12px;
+    font-size: 0.9rem;
     font-weight: 500;
 }
 
-.names-card li small {
+.dedication-names li { break-inside: avoid; padding-bottom: 10px; }
+
+.dedication-names small {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 400;
-    color: var(--sigep-text-light);
+    color: #c9b288;
 }
 
 @media (max-width: 860px) {
@@ -136,9 +123,11 @@ button.plate[aria-pressed="true"] {
         padding: 12px;
     }
 
-    .dedication { grid-area: 1 / 1 / 2 / 5; }
-    .plaque { grid-area: auto; min-height: 84px; padding: 4px; }
-    .plaque.wide { grid-column: span 2; }
+    /* Year buttons first, so choosing one shows its names right below */
+    .plaque { grid-area: auto; min-height: 60px; padding: 4px; }
+    .plaque.first { grid-column: span 2; }
+    .dedication { grid-area: auto / 1 / auto / 5; order: 1; }
+    .dedication-names { columns: 2; }
 }
 
 @media (max-width: 480px) {
@@ -149,5 +138,4 @@ button.plate[aria-pressed="true"] {
     .dedication-chapter { max-width: 19ch; }
     .dedication-chapter .dot { display: none; }
     .dedication-names { column-gap: 8px; font-size: 0.8rem; }
-    .names-card ul { columns: 1; }
 }
