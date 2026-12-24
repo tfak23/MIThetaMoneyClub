@@ -115,6 +115,8 @@ button.plate[aria-pressed="true"] { background: #b08d57; color: #2a2321; }
     color: #c9b288;
 }
 
+.memorial-progress { margin-bottom: 24px; }
+
 @media (max-width: 860px) {
     .memorial-wall {
         grid-template-columns: repeat(4, minmax(0, 1fr));
