@@ -10,12 +10,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=2">
     <link rel="stylesheet" href="css/brothers.css?v=2">
 </head>
 <body>
     <!-- Header -->
     <header class="site-header">
+        <details class="site-menu" id="site-menu">
+            <summary class="site-menu-btn" aria-label="Menu">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </summary>
+            <nav class="site-menu-panel" aria-label="Site pages">
+                <a href="index.html">Money Club</a>
+                <a href="brothers.html" aria-current="page">Our Brothers</a>
+            </nav>
+        </details>
         <div class="container">
             <h1 class="site-title">Our Brothers</h1>
             <p class="site-subtitle">MI Theta Chapter &middot; Sigma Phi Epsilon</p>
@@ -189,5 +200,6 @@
 
     <script src="js/brothers-data.js?v=2"></script>
     <script src="js/brothers.js?v=3"></script>
+    <script src="js/menu.js"></script>
 </body>
 </html>
