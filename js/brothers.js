@@ -2,9 +2,9 @@
 // Our Brothers page: map, state lists, bios, missing brothers and forms
 // ===========================
 
-// Web app URL from apps-script/mailchimp/SiteForm.gs. While it's empty, the forms open
+// Web app URL from apps-script/mailchimp/SiteForm.gs. If it's empty, the forms open
 // an email to the chapter instead, and the page shows only what's in brothers-data.js.
-const SITE_API = '';
+const SITE_API = 'https://script.google.com/macros/s/AKfycbyo0PY9aaxTXhaayDuYhTwbVhXJHBJN3AY9qpgV7xAJb7tpuiqfNT9ftOXk7lRaKw/exec';
 const CHAPTER_EMAIL = 'sigep.mitheta.alumni@gmail.com';
 const OUTSIDE_US = 'Outside the U.S.';
 const STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'Washington, D.C.', 'West Virginia', 'Wisconsin', 'Wyoming'];
