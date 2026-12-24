@@ -34,7 +34,6 @@ function setupSiteForm() {
   }
   // Touch each service once so the permission prompt covers everything
   Maps.newGeocoder().geocode('Southfield, MI');
-  MailApp.getRemainingDailyQuota();
   Logger.log('Mailchimp audience: ' + getMcListId() + ', roll field: ' + getMcRollTag());
 }
 
@@ -104,7 +103,6 @@ function doPost(e) {
     sheet.appendRow([new Date(), type, false, row.roll, row.name, row.year, email, row.city, row.state,
       row.lat, row.lng, row.text, row.from, mc].map(siteSafe_));
     sheet.getRange(sheet.getLastRow(), 3).insertCheckboxes();
-    siteNotify_(ss, type, row, mc);
     return siteJson_({ ok: true });
   } catch (err) {
     Logger.log('Site form error: ' + err.message);
@@ -193,18 +191,5 @@ function siteAddToMailchimp_(email, row) {
     return 'Failed: ' + res.getContentText().substring(0, 150);
   } catch (err) {
     return 'Failed: ' + err.message.substring(0, 150);
-  }
-}
-
-/** Tell the sheet's owner there is something to approve, without eating the campaign quota. */
-function siteNotify_(ss, type, row, mc) {
-  try {
-    if (MailApp.getRemainingDailyQuota() < 30) return;
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
-      type === 'Missing' ? 'Missing brother lead: ' + row.name : 'Brother update to approve: ' + row.name,
-      (type === 'Missing' ? 'Someone sent an email for ' : 'New update from ') + row.name + '.\n\n'
-        + (row.text ? row.text + '\n\n' : '') + 'Mailchimp: ' + mc + '\n\nTick Approved on the ' + SITE_FORM.TAB + ' tab:\n' + ss.getUrl());
-  } catch (err) {
-    Logger.log('Notify failed: ' + err.message);
   }
 }
