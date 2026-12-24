@@ -137,17 +137,22 @@ function siteFindMissing_(ss, roll) {
   return null;
 }
 
-/** Match a typed name to the Alumni tab. Returns null unless exactly one brother fits. */
+/**
+ * Match a typed name to the Alumni tab: last name plus first name, or last name plus
+ * class year, since many brothers go by a nickname (Tony for Anthony).
+ * Returns null unless exactly one brother fits.
+ */
 function siteFindAlumnus_(ss, name, year) {
   const clean = function (s) { return String(s).toLowerCase().replace(/[^a-z ]/g, '').trim(); };
   const typed = clean(name).split(/\s+/);
   const yy = year.slice(-2);
-  const hits = ss.getSheetByName(SITE_FORM.ALUMNI_TAB).getDataRange().getValues().filter(function (r) {
+  const sameLast = ss.getSheetByName(SITE_FORM.ALUMNI_TAB).getDataRange().getValues().filter(function (r) {
     const last = clean(r[14]).split(' ').pop();
-    if (!last || last !== typed[typed.length - 1]) return false;
-    const first = clean(r[12]);
-    return first === typed[0] || (yy && String(r[11]).replace(/\D/g, '') === yy && first.charAt(0) === typed[0].charAt(0));
+    return last && last === typed[typed.length - 1];
   });
+  const sameFirst = sameLast.filter(function (r) { return clean(r[12]).split(' ')[0] === typed[0]; });
+  const sameYear = sameLast.filter(function (r) { return yy && String(r[11]).replace(/\D/g, '') === yy; });
+  const hits = sameFirst.length ? sameFirst : sameYear;
   if (hits.length !== 1) return null;
   return { roll: String(hits[0][8]).trim(), first: String(hits[0][12]).trim(), last: String(hits[0][14]).trim() };
 }
