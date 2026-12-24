@@ -119,7 +119,7 @@ async function loadLive() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    byId('campus-memorial').innerHTML = campusMemorialCard({ withProgress: true });
+    byId('campus-memorial').innerHTML = campusMemorialSection();
     render();
     loadLive();
     document.fonts.ready.then(holdHeight);

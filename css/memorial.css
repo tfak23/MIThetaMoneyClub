@@ -116,7 +116,12 @@ button.plate[aria-pressed="true"] { background: #b08d57; color: #2a2321; }
     color: #c9b288;
 }
 
-.memorial-progress { margin-bottom: 24px; }
+/* Campus Memorial: closed it shows the progress bar, open it adds the story */
+.campus-fold { margin-top: 24px; }
+.campus-summary { flex: 1; min-width: 0; margin-right: 24px; }
+.campus-summary .fund-bar-header { gap: 12px; }
+.campus-summary .fund-onhold-badge { white-space: nowrap; }
+.campus-story { margin-top: 24px; text-align: center; }
 
 @media (min-width: 1080px) {
     .dedication-names { columns: 4; }

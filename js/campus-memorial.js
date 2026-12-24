@@ -20,21 +20,18 @@ function campusMemorialProgress() {
             </div>`;
 }
 
-function campusMemorialCard({ withProgress = false } = {}) {
+// Drawing, story and the volunteer button
+function campusMemorialStory() {
     const emailTo = 'sigepsam@gmail.com,rrochon1901@gmail.com,sigep.mitheta.alumni@gmail.com';
     const emailSubject = encodeURIComponent('Campus Memorial - Volunteer Interest');
     const emailBody = encodeURIComponent('Hello,\n\nI am interested in volunteering to help support the MI Theta On Campus Memorial project at Lawrence Tech. Please let me know how I can get involved.\n\nThank you!');
     const mailtoLink = `mailto:${emailTo}?subject=${emailSubject}&body=${emailBody}`;
 
     return `
-        <div class="card memorial-card">
-            <h2 class="memorial-title">Campus Memorial</h2>
-            <div class="accent-divider"></div>
             <div class="memorial-image-container">
                 <img src="assets/badges/memorial.jpg" alt="On Campus Memorial Design Concept" class="memorial-image" />
             </div>
             <div class="memorial-status-badge">Project On Hold — Volunteers Needed</div>
-            ${withProgress ? `<div class="memorial-progress">${campusMemorialProgress()}</div>` : ''}
             <div class="memorial-context">
                 <h3 class="memorial-section-heading">Background</h3>
                 <p>In 2009, MI Theta brothers launched a combined campaign to establish the John Jurewicz II Burning Heart Scholarship and build an on-campus memorial honoring the fallen brothers of our chapter. The memorial effort ultimately raised $25,000, closing out its fundraising in 2017. We estimate it will take about another $25,000 to build it, for a total goal of $50,000.</p>
@@ -46,7 +43,34 @@ function campusMemorialCard({ withProgress = false } = {}) {
             <div class="memorial-cta">
                 <p class="memorial-cta-text">Interested in helping bring this memorial to life?</p>
                 <a href="${mailtoLink}" class="memorial-volunteer-btn">I Am Interested</a>
+            </div>`;
+}
+
+// Money Club page: opens when the Campus Memorial fund bar is clicked
+function campusMemorialCard() {
+    return `
+        <div class="card memorial-card">
+            <h2 class="memorial-title">Campus Memorial</h2>
+            <div class="accent-divider"></div>${campusMemorialStory()}
+        </div>`;
+}
+
+// Memorial page: a section that starts closed, with the progress bar always showing
+function campusMemorialSection() {
+    return `
+        <h2 class="section-title">Campus Memorial</h2>
+        <div class="accent-divider accent-divider-center"></div>
+        <details class="card fold campus-fold">
+            <summary>
+                <div class="campus-summary">
+                    <div class="fund-bar-header">
+                        <span>About the project</span>
+                        <span class="fund-onhold-badge">Help Needed</span>
+                    </div>
+                    ${campusMemorialProgress()}
+                </div>
+            </summary>
+            <div class="campus-story">${campusMemorialStory()}
             </div>
-        </div>
-    `;
+        </details>`;
 }
