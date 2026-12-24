@@ -98,7 +98,7 @@ function render() {
         node.onclick = () => {
             chosen = plaque;
             show(plaque);
-            // On phones the years sit below the plaque, so bring it back into view
+            // The years sit below the plaque, so bring its top back into view if it has scrolled away
             const center = byId('dedication');
             if (center.getBoundingClientRect().top < 0) center.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
