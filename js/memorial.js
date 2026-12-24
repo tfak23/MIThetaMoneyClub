@@ -27,7 +27,7 @@ const anniversary = plaque => 50 + 5 * plaque;
 const ordinal = n => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : 'th'}`;
 const label = b => (b.y ? `${b.n} ${b.y}` : b.n);
 
-// Dates come from the sheet as 8/31/2026, 1986 or "Before 2019"
+// Dates come from the sheet as 8/31/2026, 1986 or "By 2007"
 function parseDate(text) {
     const full = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
     if (full) return { time: new Date(+full[3], full[1] - 1, +full[2]), year: full[3] };
