@@ -727,9 +727,12 @@ function renderFundProgress(fundData) {
     ];
 
     const completedFunds = [
-        { name: 'Balanced Man Scholarship', total: Math.min(fundData.bms.total, fundData.bms.goal), goal: fundData.bms.goal, completed: true, fundKey: 'bms' },
-        { name: 'John Jurewicz II Burning Heart Scholarship', total: 25000, goal: 25000, completed: true, scholarshipKey: 'jurewicz' },
-        { name: 'Patrick J. Taggart Jr. Passion Scholarship', total: 62500, goal: 62500, completed: true, scholarshipKey: 'taggart' },
+        { name: 'Balanced Man Scholarship', total: Math.min(fundData.bms.total, fundData.bms.goal), goal: fundData.bms.goal, completed: true, fundKey: 'bms',
+          glance: 'Awards a $5,000 scholarship each year, matched by Lawrence Tech for a $10,000 award' },
+        { name: 'John Jurewicz II Burning Heart Scholarship', total: 25000, goal: 25000, completed: true, scholarshipKey: 'jurewicz',
+          glance: 'Pays the recipient\'s chapter dues each year' },
+        { name: 'Patrick J. Taggart Jr. Passion Scholarship', total: 62500, goal: 62500, completed: true, scholarshipKey: 'taggart',
+          glance: 'Awards a $2,500 scholarship each year at Winter Retreat' },
     ];
 
     const asOfText = fundData.asOfDate ? `As of ${fundData.asOfDate}` : '';
@@ -761,6 +764,7 @@ function renderFundProgress(fundData) {
 
     renderBmsPush(fundData.bms);
     show(container);
+    fillScholarshipGlances(container);
 }
 
 function fundBarHtml(fund) {
@@ -829,8 +833,34 @@ function fundBarHtml(fund) {
                 <span>${formatCurrency(fund.total)} raised</span>
                 <span>Goal: ${fund.goalLabel || formatCurrency(fund.goal)}</span>
             </div>
+            ${fund.glance ? `
+            <div class="fund-glance">
+                <p class="fund-glance-award">${fund.glance}</p>
+                ${fund.scholarshipKey ? `<p class="fund-glance-recipients" data-glance="${fund.scholarshipKey}"></p>` : ''}
+            </div>` : ''}
             ${hintText ? `<p class="fund-bar-hint">${hintText}</p>` : ''}
         </div>`;
+}
+
+// Fill each completed scholarship's quick-glance line with its latest recipient
+async function fillScholarshipGlances(container) {
+    const slots = container.querySelectorAll('.fund-glance-recipients[data-glance]');
+    if (slots.length === 0) return;
+    try {
+        if (!scholarshipData) scholarshipData = await fetchScholarshipData();
+    } catch (err) {
+        return; // leave the lines empty if the scholarship sheet can't be read
+    }
+    slots.forEach(el => {
+        const info = scholarshipData[el.getAttribute('data-glance')];
+        const recipients = (info && info.recipients) || [];
+        if (recipients.length === 0) return;
+        const latest = recipients[recipients.length - 1];
+        const first = recipients[0];
+        const since = first.year ? ` since ${escapeHtml(first.year)}` : '';
+        const count = `${recipients.length} recipient${recipients.length === 1 ? '' : 's'}${since}`;
+        el.innerHTML = `Latest: <strong>${escapeHtml(latest.name)}</strong>${latest.year ? ` (${escapeHtml(latest.year)})` : ''} &middot; ${count}`;
+    });
 }
 
 // ===========================
@@ -1008,10 +1038,35 @@ function showActiveFundDetail(key) {
         <div class="card scholarship-card active-fund-card">
             <h2 class="scholarship-title">SigEp Learning Community (SLC) Fund</h2>
             <div class="accent-divider"></div>
-            <p class="active-fund-goal-note">Estimated target: <strong>$25,000 to $40,000</strong> for chapter house furniture, technology and other house-related items</p>
+            <p class="active-fund-goal-note">A <strong>multipurpose fund</strong> made up of several initiatives, each with its own goal. The first, chapter house furniture, technology and other house-related items, has an estimated target of <strong>$25,000 to $40,000</strong>.</p>
             <div class="active-fund-section">
                 <h3 class="active-fund-heading">What This Fund Does</h3>
-                <p>The SLC Fund supports MI Theta's SigEp Learning Community: the living-learning environment that helps brothers build the skills college doesn't teach in the classroom, like communication, conflict management, decision-making, project management and leading a healthy life. It backs the chapter programming, faculty and scholar involvement, and spaces that make the chapter a place to learn as well as live.</p>
+                <p>The SLC Fund is a declining-balance fund held with the SigEp Educational Foundation. Instead of being invested like an endowment, the money is available to spend right away on educational uses: the educational parts of the chapter house, learning equipment, and the programs that make MI Theta a place to learn as well as live. Because it isn't one big goal, the chapter can chip away at several projects at once.</p>
+            </div>
+            <div class="active-fund-section">
+                <h3 class="active-fund-heading">Current Initiatives</h3>
+                <div class="active-fund-programs">
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Chapter House Furniture and Technology</span>
+                        <span class="active-fund-program-desc">Furnishing and equipping the educational spaces in the house. The budget is being put together now, along with other house-related items, and is estimated at roughly $25,000 to $40,000.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">On-Campus Memorial</span>
+                        <span class="active-fund-program-desc">The memorial is planned as an outdoor classroom, which is why the money raised for it so far is held in this fund. A memorial team will set the final goal; early estimates put it at about $25,000 more.</span>
+                    </div>
+                    <div class="active-fund-program-item">
+                        <span class="active-fund-program-name">Undergraduate Initiatives</span>
+                        <span class="active-fund-program-desc">The undergraduates will also contribute to the fund and use it for house purchases and other qualifying educational programs, guided by their own plan for the fund.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="active-fund-section">
+                <h3 class="active-fund-heading">What the Fund Can Pay For</h3>
+                <p>SigEp Learning Community funds can be used for things like the educational areas of a chapter house and their furniture and fixtures, equipment that helps brothers learn, SLC and Balanced Man Program events, travel and registration for SigEp programs such as Ruck and Conclave, educational retreats, and Resident Scholar stipends.</p>
+            </div>
+            <div class="active-fund-section">
+                <h3 class="active-fund-heading">Choose Where Your Gift Goes</h3>
+                <p>You can support a specific initiative above, or give unrestricted and let the chapter put your gift where it's needed most.</p>
             </div>
             <div class="active-fund-section">
                 <h3 class="active-fund-heading">About SigEp Learning Communities</h3>
