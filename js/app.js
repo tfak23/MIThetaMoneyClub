@@ -723,7 +723,7 @@ function renderFundProgress(fundData) {
     const inProgressFunds = [
         { name: 'Leadership Fund', total: fundData.leadership.total, goal: fundData.leadership.goal, completed: false, fundKey: 'leadership' },
         { name: 'SigEp Learning Community (SLC) Fund', total: Math.max(0, (fundData.slc ? fundData.slc.total : 0) - SLC_STARTING_BALANCE), goal: 40000, goalLabel: '$25,000 – $40,000', completed: false, fundKey: 'slc' },
-        { name: 'Campus Memorial', memorial: true },
+        { name: CAMPUS_MEMORIAL.name, memorial: true },
     ];
 
     const completedFunds = [
@@ -769,7 +769,7 @@ function fundBarHtml(fund) {
         <div class="fund-bar-item fund-bar-clickable fund-bar-memorial" data-memorial="true">
             <div class="fund-bar-header">
                 <span class="fund-bar-name">${fund.name}</span>
-                <span class="fund-onhold-badge">Help Needed</span>
+                <span class="fund-onhold-badge">${CAMPUS_MEMORIAL.badge}</span>
             </div>
             ${campusMemorialProgress()}
             <p class="fund-bar-hint">Click to view more</p>
