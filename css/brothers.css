@@ -45,18 +45,21 @@
     text-align: center;
 }
 
-.state-list {
+.state-list,
+.missing-list {
     columns: 3;
     column-gap: 32px;
     text-align: left;
 }
 
-.state-list section {
+.state-list section,
+.missing-list section {
     break-inside: avoid;
     padding-bottom: 16px;
 }
 
 .state-list h3,
+.missing-list h3,
 .bio-card h3 {
     font-size: 1rem;
     font-weight: 700;
@@ -64,10 +67,18 @@
 }
 
 .state-list ul,
+.missing-list ul,
 .michigan-card ul { list-style: none; }
 
 .state-list li,
+.missing-list li,
 .michigan-card li { font-size: 0.95rem; }
+
+/* Decades run long, so let them flow across columns */
+.missing-list section { break-inside: auto; }
+.missing-list h3 { break-after: avoid; }
+
+.missing-cta { margin-top: 20px; }
 
 .michigan-card {
     display: grid;
@@ -110,7 +121,8 @@
 }
 
 @media (max-width: 700px) {
-    .state-list { columns: 2; column-gap: 20px; }
+    .state-list,
+    .missing-list { columns: 2; column-gap: 20px; }
     .michigan-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .bio-card { flex-basis: 100%; }
     #us-map circle { r: 10px; }
