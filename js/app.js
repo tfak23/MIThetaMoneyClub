@@ -712,18 +712,22 @@ function fireLayersHtml(pct) {
         <div class="fire-embers" aria-hidden="true">${embers}</div>`;
 }
 
+// Already in the SLC Fund at HQ when its fundraising started. $25,000 of it is the Campus
+// Memorial money (shown on its own card), so only gifts above this count as SLC progress.
+const SLC_STARTING_BALANCE = 25808.94;
+
 function renderFundProgress(fundData) {
     const container = document.getElementById('fund-progress');
     if (!container) return;
 
     const inProgressFunds = [
         { name: 'Leadership Fund', total: fundData.leadership.total, goal: fundData.leadership.goal, completed: false, fundKey: 'leadership' },
-        { name: 'SigEp Learning Community (SLC) Fund', total: fundData.slc ? fundData.slc.total : 0, goal: null, completed: false, fundKey: 'slc' },
-        { name: 'Campus Memorial', total: 25000, goal: null, memorial: true },
+        { name: 'SigEp Learning Community (SLC) Fund', total: Math.max(0, (fundData.slc ? fundData.slc.total : 0) - SLC_STARTING_BALANCE), goal: 40000, goalLabel: '$25,000 – $40,000', completed: false, fundKey: 'slc' },
+        { name: 'Campus Memorial', total: 25000, goal: 50000, memorial: true },
     ];
 
     const completedFunds = [
-        { name: 'Balanced Man Scholarship', total: fundData.bms.total, goal: fundData.bms.goal, completed: true, fundKey: 'bms' },
+        { name: 'Balanced Man Scholarship', total: Math.min(fundData.bms.total, fundData.bms.goal), goal: fundData.bms.goal, completed: true, fundKey: 'bms' },
         { name: 'John Jurewicz II Burning Heart Scholarship', total: 25000, goal: 25000, completed: true, scholarshipKey: 'jurewicz' },
         { name: 'Patrick J. Taggart Jr. Passion Scholarship', total: 62500, goal: 62500, completed: true, scholarshipKey: 'taggart' },
     ];
@@ -761,6 +765,7 @@ function renderFundProgress(fundData) {
 
 function fundBarHtml(fund) {
     if (fund.memorial) {
+        const memorialPct = Math.round((fund.total / fund.goal) * 100);
         return `
         <div class="fund-bar-item fund-bar-clickable fund-bar-memorial" data-memorial="true">
             <div class="fund-bar-header">
@@ -768,13 +773,13 @@ function fundBarHtml(fund) {
                 <span class="fund-onhold-badge">Help Needed</span>
             </div>
             <div class="progress-bar-track">
-                <div class="progress-bar-fill-memorial" style="width: 100%">
-                    <span class="progress-bar-label">Fundraising On Hold</span>
+                <div class="progress-bar-fill-memorial" style="width: ${memorialPct}%">
+                    <span class="progress-bar-label">${memorialPct}% &middot; On Hold</span>
                 </div>
             </div>
             <div class="fund-bar-amounts">
                 <span>${formatCurrency(fund.total)} raised</span>
-                <span>Goal: TBD</span>
+                <span>Goal: ${formatCurrency(fund.goal)}</span>
             </div>
             <p class="fund-bar-hint">Click to view more</p>
         </div>`;
@@ -822,7 +827,7 @@ function fundBarHtml(fund) {
             </div>
             <div class="fund-bar-amounts">
                 <span>${formatCurrency(fund.total)} raised</span>
-                <span>Goal: ${formatCurrency(fund.goal)}</span>
+                <span>Goal: ${fund.goalLabel || formatCurrency(fund.goal)}</span>
             </div>
             ${hintText ? `<p class="fund-bar-hint">${hintText}</p>` : ''}
         </div>`;
@@ -1003,7 +1008,7 @@ function showActiveFundDetail(key) {
         <div class="card scholarship-card active-fund-card">
             <h2 class="scholarship-title">SigEp Learning Community (SLC) Fund</h2>
             <div class="accent-divider"></div>
-            <p class="active-fund-goal-note">Fundraising target: <strong>TBD</strong></p>
+            <p class="active-fund-goal-note">Estimated target: <strong>$25,000 to $40,000</strong> for chapter house furniture, technology and other house-related items</p>
             <div class="active-fund-section">
                 <h3 class="active-fund-heading">What This Fund Does</h3>
                 <p>The SLC Fund supports MI Theta's SigEp Learning Community: the living-learning environment that helps brothers build the skills college doesn't teach in the classroom, like communication, conflict management, decision-making, project management and leading a healthy life. It backs the chapter programming, faculty and scholar involvement, and spaces that make the chapter a place to learn as well as live.</p>
@@ -1136,7 +1141,7 @@ function showMemorialDetail() {
             <div class="memorial-status-badge">Project On Hold — Volunteers Needed</div>
             <div class="memorial-context">
                 <h3 class="memorial-section-heading">Background</h3>
-                <p>In 2009, MI Theta brothers launched a combined campaign to establish the John Jurewicz II Burning Heart Scholarship and build an on-campus memorial honoring the fallen brothers of our chapter. The memorial effort ultimately raised $25,000, closing out its fundraising in 2017.</p>
+                <p>In 2009, MI Theta brothers launched a combined campaign to establish the John Jurewicz II Burning Heart Scholarship and build an on-campus memorial honoring the fallen brothers of our chapter. The memorial effort ultimately raised $25,000, closing out its fundraising in 2017. We estimate it will take about another $25,000 to build it, for a total goal of $50,000.</p>
                 <h3 class="memorial-section-heading">What Happened</h3>
                 <p>In 2019, a design concept was developed and site approvals were secured from Lawrence Tech as we planned to have the site completed before our chapter's 50th anniversary celebration in 2021. Unfortunately, in 2020 construction costs increased significantly and much uncertainty for campus arose, and the project was put on hold.</p>
                 <h3 class="memorial-section-heading">Where We Are Now</h3>
