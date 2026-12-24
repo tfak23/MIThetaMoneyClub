@@ -1,0 +1,145 @@
+/* Memorial page: a plain version of the dedication wall. Shared styles come from styles.css and brothers.css. */
+
+.memorial-intro {
+    padding-top: 40px;
+    text-align: center;
+}
+
+/* Left to right: badge, two columns of plaques, dedication plaque, two columns, crest */
+.memorial-wall {
+    display: grid;
+    grid-template-columns: 110px repeat(2, 88px) minmax(0, 1fr) repeat(2, 88px) 110px;
+    grid-template-rows: repeat(4, minmax(104px, auto));
+    gap: 10px;
+    width: min(1160px, 100vw - 40px);
+    margin-left: 50%;
+    padding: 20px;
+    transform: translateX(-50%);
+    background: #cfcac4;
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: #2a2321;
+    border: 3px solid #b08d57;
+    border-radius: 3px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+    color: #ecd9b4;
+    font-family: var(--font-family);
+    text-align: center;
+}
+
+.plaque { grid-row: var(--row); grid-column: var(--col); }
+.badge-plate { grid-area: 1 / 1 / 5 / 2; }
+.dedication { grid-area: 1 / 4 / 5 / 5; }
+.crest-plate { grid-area: 1 / 7 / 5 / 8; }
+
+.symbol {
+    align-self: center;
+    aspect-ratio: 3 / 4;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+button.plate {
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+button.plate:hover,
+button.plate:focus-visible,
+button.plate[aria-pressed="true"] {
+    border-color: #f3dca6;
+    outline: 2px solid #f3dca6;
+}
+
+.plaque strong { font-size: 1.1rem; }
+.plaque span { font-size: 0.8rem; }
+
+/* Anniversaries still to come */
+.plaque.blank {
+    background: #4b423e;
+    border-color: #83715a;
+    color: #cbbd9f;
+}
+
+.dedication {
+    justify-content: flex-start;
+    padding: 20px 16px;
+}
+
+.dedication-letters { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.dedication-chapter { font-size: 0.95rem; font-weight: 500; }
+.dedication-title { margin-top: 8px; font-size: 1.35rem; font-weight: 700; }
+
+.dedication-text {
+    max-width: 34ch;
+    margin: 6px 0 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #b08d57;
+    font-size: 0.9rem;
+}
+
+.dedication-names {
+    columns: 2;
+    column-gap: 20px;
+    width: 100%;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.dedication-names span { display: block; break-inside: avoid; }
+
+.names-card { margin-top: 24px; }
+
+.names-card h3 {
+    font-size: 1.25rem;
+    color: var(--sigep-purple);
+}
+
+.names-card ul {
+    columns: 2;
+    column-gap: 32px;
+    margin-top: 16px;
+    list-style: none;
+}
+
+.names-card li {
+    break-inside: avoid;
+    padding-bottom: 12px;
+    font-weight: 500;
+}
+
+.names-card li small {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--sigep-text-light);
+}
+
+@media (max-width: 860px) {
+    .memorial-wall {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: none;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .dedication { grid-area: 1 / 1 / 2 / 5; }
+    .badge-plate { grid-area: 2 / 1 / 3 / 3; }
+    .crest-plate { grid-area: 2 / 3 / 3 / 5; }
+    .symbol { align-self: stretch; aspect-ratio: auto; }
+    .plaque { grid-area: auto; min-height: 84px; padding: 4px; }
+}
+
+@media (max-width: 480px) {
+    .dedication { padding: 16px 8px; }
+    .dedication-names { column-gap: 8px; font-size: 0.8rem; }
+    .names-card ul { columns: 1; }
+}

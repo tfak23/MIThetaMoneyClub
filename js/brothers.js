@@ -5,6 +5,9 @@
 // Web app URL from apps-script/mailchimp/SiteForm.gs. If it's empty, the forms open
 // an email to the chapter instead, and the page shows only what's in brothers-data.js.
 const SITE_API = 'https://script.google.com/macros/s/AKfycbyo0PY9aaxTXhaayDuYhTwbVhXJHBJN3AY9qpgV7xAJb7tpuiqfNT9ftOXk7lRaKw/exec';
+// The update form stays hidden until the next Theta Thoughts, so it doesn't compete with
+// HQ's bio update link in the mailer. Set to true to bring it back.
+const SHOW_UPDATE_FORM = false;
 const CHAPTER_EMAIL = 'sigep.mitheta.alumni@gmail.com';
 const OUTSIDE_US = 'Outside the U.S.';
 const STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'Washington, D.C.', 'West Virginia', 'Wisconsin', 'Wyoming'];
@@ -127,16 +130,17 @@ async function addApproved() {
     if (!SITE_API) return;
     try {
         const data = await (await fetch(SITE_API)).json();
-        if (!data.ok || (!data.updates.length && !data.found.length)) return;
+        const gone = data.gone || [];
+        if (!data.ok) return;
 
-        let brothers = [...BROTHERS];
+        let brothers = BROTHERS.filter(b => !gone.includes(b.r));
         let bios = [...BIOS];
         if (data.updates.length) {
             await loadScript('https://cdn.jsdelivr.net/npm/d3-array@3.2.4');
             await loadScript('https://cdn.jsdelivr.net/npm/d3-geo@3.1.1');
             const us = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
             const mi = d3.geoMercator().scale(MI_PROJECTION.scale).translate(MI_PROJECTION.translate);
-            data.updates.forEach(u => {
+            data.updates.filter(u => !gone.includes(u.r)).forEach(u => {
                 const b = { n: u.n, y: u.y, c: u.c, s: u.s };
                 if (typeof u.lat === 'number') {
                     const at = [u.lng, u.lat];
@@ -156,7 +160,7 @@ async function addApproved() {
                 }
             });
         }
-        render(brothers, bios, MISSING.filter(m => !data.found.includes(m.r)));
+        render(brothers, bios, MISSING.filter(m => !data.found.includes(m.r) && !gone.includes(m.r)));
     } catch (err) {
         console.warn('Could not load new updates', err);
     }
@@ -204,6 +208,7 @@ function setUpForm(formId, type, subject, thanks) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    byId('update').classList.toggle('hidden', !SHOW_UPDATE_FORM);
     render(BROTHERS, BIOS, MISSING);
     addApproved();
     document.addEventListener('click', () => highlight(null));
@@ -235,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = window.location.href;
         try {
             if (navigator.share) {
-                await navigator.share({ title: 'MI Theta: Where Our Brothers Are', url });
+                await navigator.share({ title: 'MI Theta Alumni Updates', url });
                 return;
             }
             await navigator.clipboard.writeText(url);

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memorial | MI Theta</title>
+    <meta name="description" content="In memory of the MI Theta brothers we've lost.">
+    <meta name="robots" content="noindex">
+    <link rel="apple-touch-icon" href="assets/badges/leadership.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=2">
+    <link rel="stylesheet" href="css/brothers.css?v=3">
+    <link rel="stylesheet" href="css/memorial.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="site-header">
+        <details class="site-menu" id="site-menu">
+            <summary class="site-menu-btn" aria-label="Menu">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </summary>
+            <nav class="site-menu-panel" aria-label="Site pages">
+                <a href="index.html">Money Club</a>
+                <a href="brothers.html">Alumni Updates</a>
+                <a href="memorial.html" aria-current="page">Memorial</a>
+            </nav>
+        </details>
+        <div class="container">
+            <h1 class="site-title">Memorial</h1>
+            <p class="site-subtitle">MI Theta Chapter &middot; Sigma Phi Epsilon</p>
+        </div>
+    </header>
+
+    <!-- Floating Share Button -->
+    <button class="share-btn" id="share-btn" aria-label="Share this page">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        Share
+    </button>
+
+    <main class="container">
+        <!-- The wall -->
+        <section class="memorial-intro">
+            <h2 class="section-title">In Memory of Our Brothers</h2>
+            <div class="accent-divider accent-divider-center"></div>
+            <p class="levels-subtext">Tap a plaque to read the names</p>
+        </section>
+
+        <section class="memorial-wall" id="wall" aria-label="Memorial wall">
+            <div class="plate symbol badge-plate" aria-hidden="true">&Sigma;&Phi;&Epsilon;</div>
+            <button type="button" class="plate dedication" id="dedication" data-plaque="0" aria-controls="names">
+                <span class="dedication-letters">&Sigma;&Phi;&Epsilon;</span>
+                <span class="dedication-chapter">Sigma Phi Epsilon &middot; Michigan Theta</span>
+                <span class="dedication-title">Memorial Lecture Garden</span>
+                <span class="dedication-text">In memory of the brothers who passed before our 50th Anniversary</span>
+                <span class="dedication-names" id="dedication-names"></span>
+            </button>
+            <div class="plate symbol crest-plate" aria-hidden="true">MI &Theta;</div>
+        </section>
+
+        <!-- Names on the chosen plaque -->
+        <section class="card names-card" id="names" aria-live="polite">
+            <h3 id="names-title"></h3>
+            <p class="form-note" id="names-note"></p>
+            <ul id="names-list"></ul>
+        </section>
+
+        <!-- Tell us -->
+        <section class="brothers-section" id="tell-us">
+            <h2 class="section-title">Let Us Know</h2>
+            <div class="accent-divider accent-divider-center"></div>
+            <p class="levels-subtext">If a brother has passed away, please tell us so we can remember him here.</p>
+            <details class="card fold">
+                <summary>Tell us about a brother</summary>
+                <form class="brother-form" id="passed-form">
+                    <label for="pa-name">His name<input class="form-input" id="pa-name" name="name" autocomplete="off" maxlength="80" required></label>
+                    <label for="pa-year">His class year, if you know it<input class="form-input" id="pa-year" name="year" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Four digits, like 1988"></label>
+                    <label for="pa-date">Date he passed, if you know it<input class="form-input" id="pa-date" name="date" type="date"></label>
+                    <label for="pa-from">Your name<input class="form-input" id="pa-from" name="from" autocomplete="name" maxlength="80" required></label>
+                    <label for="pa-email" class="form-wide">Your email, in case we have a question<input class="form-input" id="pa-email" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+                    <label for="pa-text" class="form-wide">Obituary link or anything else we should know<textarea class="form-input" id="pa-text" name="text" rows="3" maxlength="400"></textarea></label>
+                    <input class="form-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <p class="form-note form-wide">This goes only to the chapter. His name goes on the wall after we confirm it.</p>
+                    <button type="submit" class="active-fund-donate-btn form-wide">Send</button>
+                    <p class="form-status form-wide" role="status"></p>
+                </form>
+            </details>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; SigEp MI Theta Chapter</p>
+        </div>
+    </footer>
+
+    <script src="js/memorial-data.js"></script>
+    <script src="js/memorial.js?v=1"></script>
+    <script src="js/menu.js"></script>
+</body>
+</html>

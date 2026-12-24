@@ -1,0 +1,33 @@
+// Brothers who have passed, from the Deceased tab. d is the date he passed, as typed there.
+// memorial.js swaps in the live list from the sheet when it can reach it.
+const MEMORIAL = [
+    {"r": "214-0156", "n": "Steven D. Iaquinto", "y": "’88", "d": "1986"},
+    {"r": "214-0086", "n": "Anthony A. Wilhelm", "y": "’83", "d": "7/1/1979"},
+    {"r": "214-0009", "n": "Thomas L. Ahern", "y": "’74", "d": "1/6/1994", "f": true},
+    {"r": "214-0188", "n": "Paul R. Francis", "y": "’91", "d": "4/30/1994"},
+    {"r": "214-0231", "n": "Jeremy C. Fowler", "y": "’96", "d": "6/10/2007"},
+    {"r": "214-0259", "n": "Richard J. Francis", "y": "", "d": "1/14/2008"},
+    {"r": "214-0015", "n": "Joseph C. Swindell", "y": "’73", "d": "8/8/2008", "f": true},
+    {"r": "214-0203", "n": "John J. Jurewicz", "y": "’92", "d": "9/21/2008"},
+    {"r": "214-0004", "n": "Lawrence W. Bowles", "y": "’73", "d": "5/23/2009", "f": true},
+    {"r": "214-0223", "n": "Ronald R. Williams", "y": "’91", "d": "7/6/2010"},
+    {"r": "214-0130", "n": "Brett A. Donohoe", "y": "’86", "d": "2/12/2012"},
+    {"r": "214-0018", "n": "Brian M. Newlin", "y": "’74", "d": "6/22/2017"},
+    {"r": "214-0629", "n": "Nikolas J. Pieknik", "y": "’21", "d": "8/13/2018"},
+    {"r": "214-0318", "n": "George J. Charbeneau", "y": "", "d": "10/5/2019"},
+    {"r": "214-0028", "n": "Dean B. Yost", "y": "", "d": "8/21/2020"},
+    {"r": "214-0077", "n": "Calvin H. Bentley", "y": "’81", "d": "12/21/2020"},
+    {"r": "214-0091", "n": "Thomas C. Loerlein", "y": "’83", "d": "12/2/2021"},
+    {"r": "214-0002", "n": "Mark B. Hall", "y": "’72", "d": "4/22/2022", "f": true},
+    {"r": "214-0214", "n": "Nicholas P. Szydlek", "y": "’94", "d": "5/7/2023"},
+    {"r": "214-0026", "n": "Roland F. Bedell", "y": "’74", "d": "8/16/2023"},
+    {"r": "214-0222", "n": "Patrick J. Taggart", "y": "’94", "d": "9/2/2023"},
+    {"r": "214-0217", "n": "William R. Boelke", "y": "’91", "d": "5/19/2024"},
+    {"r": "214-0210", "n": "Philip J. Stackable", "y": "’91", "d": "9/17/2024"},
+    {"r": "214-0134", "n": "Paul A. Pietrzyk", "y": "’84", "d": "10/26/2024"},
+    {"r": "214-0114", "n": "Peter P. Black", "y": "’84", "d": "4/7/2025"},
+    {"r": "214-0071", "n": "Gary J. Parisi", "y": "’79", "d": "2/14/2026"},
+    {"r": "214-0010", "n": "Dale A. Knopsnider", "y": "’74", "d": "2/17/2026", "f": true},
+    {"r": "214-0298", "n": "Charles W. Stockton", "y": "’03", "d": "8/31/2026"},
+    {"r": "214-0219", "n": "Brian K. Jones", "y": "’93", "d": "Before 2019"}
+];

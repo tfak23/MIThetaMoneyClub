@@ -16,7 +16,7 @@ const BROTHERS = [
     {"r":"214-0027","n":"Mark Bedell","y":"’75","c":"Grand Blanc","s":"Michigan","us":[701.8,195],"mi":[556.7,566.7]},
     {"r":"214-0185","n":"Milorad Saicic","y":"’89","c":"Novi","s":"Michigan","us":[704.9,205.1],"mi":[564.4,612.5]},
     {"r":"214-0088","n":"Paul Corby","y":"’83","c":"Oxford","s":"Michigan","us":[707.8,196.7],"mi":[582.1,577.4]},
-    {"r":"214-0097","n":"Janger Sesi","y":"’80","c":"Troy","s":"Michigan","us":[711.1,201.3],"mi":[594.2,599.7]},
+    {"r":"214-0067","n":"Janger Sesi","y":"’80","c":"Troy","s":"Michigan","us":[711.1,201.3],"mi":[594.2,599.7]},
     {"r":"214-0268","n":"Adam Breitbach","y":"’99","c":"Livonia","s":"Michigan","us":[707.7,205.8],"mi":[576.1,617.3]},
     {"r":"214-0074","n":"Steve Susick","y":"’79","c":"Apollo Beach","s":"Florida","us":[771.1,534.8]},
     {"r":"214-0385","n":"Michael Orlandoni","y":"’09","c":"Garden City","s":"Michigan","us":[708.4,208.1],"mi":[577.9,627.5]},
@@ -54,7 +54,7 @@ const BROTHERS = [
     {"r":"214-0274","n":"Travis Ellinger","y":"’00","c":"Canton","s":"Michigan","us":[706.4,209.1],"mi":[568.6,630.8]},
     {"r":"214-0044","n":"Thomas O'Brien","y":"’79","c":"Roscommon","s":"Michigan","us":[680.7,162],"mi":[480.2,407.5]},
     {"r":"214-0465","n":"Austin Chapman-Fleming","y":"’14","c":"Washington","s":"Washington, D.C.","us":[827.7,267.1]},
-    {"n":"Clark Beach","y":"","c":"Okemos","s":"Michigan","us":[689.5,201.7],"mi":[498.1,589.2]}
+    {"r":"214-0097","n":"Clark Beach","y":"","c":"Okemos","s":"Michigan","us":[689.5,201.7],"mi":[498.1,589.2]}
 ];
 
 const BIOS = [
