@@ -81,7 +81,7 @@ function render() {
             node.append(el('span', { textContent: `${count} ${count === 1 ? 'name' : 'names'}` }));
         }
         node.style.setProperty('--row', Math.floor((plaque - 1) / 4) + 1);
-        node.style.setProperty('--col', [2, 3, 5, 6][(plaque - 1) % 4]);
+        node.style.setProperty('--col', [1, 2, 4, 5][(plaque - 1) % 4]);
         wall.append(node);
     }
     wall.querySelectorAll('button').forEach(p => {

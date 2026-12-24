@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css?v=2">
     <link rel="stylesheet" href="css/brothers.css?v=3">
-    <link rel="stylesheet" href="css/memorial.css?v=2">
+    <link rel="stylesheet" href="css/memorial.css?v=3">
 </head>
 <body>
     <!-- Header -->
@@ -56,15 +56,15 @@
         </section>
 
         <section class="memorial-wall" id="wall" aria-label="Memorial wall">
-            <img class="plate symbol badge-plate" src="assets/badges/wall-badge.svg" alt="Founders badge, a heart with the letters Sigma Phi Epsilon" width="480" height="640" />
             <button type="button" class="plate dedication" id="dedication" data-plaque="0" aria-controls="names">
+                <img class="corner corner-left" src="assets/badges/wall-crest.svg?v=2" alt="Sigma Phi Epsilon crest" />
+                <img class="corner corner-right" src="assets/badges/wall-badge.svg?v=2" alt="Founders badge" />
                 <span class="dedication-letters">&Sigma;&Phi;&Epsilon;</span>
-                <span class="dedication-chapter">Sigma Phi Epsilon &middot; Michigan Theta</span>
+                <span class="dedication-chapter">Sigma Phi Epsilon <span class="dot">&middot;</span> Michigan Theta</span>
                 <span class="dedication-title">Memorial Lecture Garden</span>
                 <span class="dedication-text">In memory of the brothers who passed before our 50th Anniversary</span>
                 <span class="dedication-names" id="dedication-names"></span>
             </button>
-            <img class="plate symbol crest-plate" src="assets/badges/wall-crest.svg" alt="Sigma Phi Epsilon crest" width="480" height="640" />
         </section>
 
         <!-- Names on the chosen plaque -->
@@ -105,7 +105,7 @@
     </footer>
 
     <script src="js/memorial-data.js?v=4"></script>
-    <script src="js/memorial.js?v=2"></script>
+    <script src="js/memorial.js?v=3"></script>
     <script src="js/menu.js"></script>
 </body>
 </html>
